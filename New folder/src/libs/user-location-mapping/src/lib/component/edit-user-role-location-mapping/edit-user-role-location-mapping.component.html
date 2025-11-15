@@ -1,0 +1,78 @@
+<form
+  nz-form
+  nzLayout="vertical"
+  [formGroup]="frmEditUserMapping"
+  (ngSubmit)="submitForm()"
+>
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzSpan]="12">
+      <nz-form-item>
+        <nz-form-label nzRequired nzFor="location">Location</nz-form-label>
+        <nz-form-control nzErrorTip="Base location is required.">
+          <nz-select formControlName="location" nzAllowClear>
+            @for (item of (solLocation$ | async) || []; track item) {
+              <nz-option [nzValue]="item" [nzLabel]="item"> </nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col [nzSpan]="12">
+      <nz-form-item>
+        <nz-form-label nzFor="otherlocations">Other Locations</nz-form-label>
+        <nz-form-control class="scrollable-form-control">
+          <nz-select
+            formControlName="otherlocations"
+            nzMode="multiple"
+            [nzShowArrow]="true"
+            nzAllowClear
+            
+          >
+            @for (item of (solLocation$ | async) || []; track item) {
+              <nz-option [nzValue]="item" [nzLabel]="item"> </nz-option>
+            }
+          </nz-select>
+
+          @if (frmEditUserMapping.errors?.['locationInOtherLocations']) {
+            <div class="error-message" style="color: red">
+              Other location should not be same as location
+            </div>
+          }
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+  @if (status === 'pending') {
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzSpan]="12">
+      <nz-form-item>
+            <nz-form-label [nzRequired]="true">Checker Action</nz-form-label>
+            <nz-form-control nzErrorTip="Please Select Checker Action">
+              <nz-select
+                formControlName="checkerAction"
+                nzPlaceHolder="Select Checker Action"
+                nzAllowClear="true"
+              >
+                <nz-option nzValue="Approved" nzLabel="Approved"></nz-option>
+                <nz-option nzValue="Rejected" nzLabel="Rejected"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+    </div>
+    <div nz-col [nzSpan]="12">
+      <nz-form-item>
+            <nz-form-label [nzRequired]="true">Checker Remarks</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter Remarks">
+              <input
+                type="textbox"
+                placeholder="Minimum 5 Characters"
+                minlength="5"
+                nz-input
+                formControlName="checkerRemarks"
+              />
+            </nz-form-control>
+          </nz-form-item>
+    </div>
+  </div>
+}
+</form>

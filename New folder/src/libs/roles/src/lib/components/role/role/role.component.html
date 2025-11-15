@@ -1,0 +1,532 @@
+<nz-page-header class="h10" >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span> Roles
+    </nz-page-header-title>
+    <nz-page-header-extra>
+      <nz-space>
+        @if(!isSelectedRoleList){
+          <nz-form-item *nzSpaceItem>
+            <nz-form-control>
+              <button nz-button nzType="primary" (click)="actionAfterComment('Approved')"  >Bulk Approve</button>
+            </nz-form-control>
+          </nz-form-item >
+        }
+        @if(!isSelectedRoleList){
+          <nz-form-item *nzSpaceItem>
+            <nz-form-control>
+              <button nz-button nzType="primary" (click)="actionAfterComment('Rejected')"  >Bulk Reject</button>
+            </nz-form-control>
+          </nz-form-item >
+        }
+      </nz-space>
+    </nz-page-header-extra>
+  </nz-page-header>
+<!-- <form [formGroup]="roleForm">
+  <nz-space nzDirection="vertical" [nzSize]="16">
+<nz-row nzAlign="middle" nzJustify="space-between" nzGutter="16">
+  <nz-col>
+    <nz-space nzDirection="horizontal" [nzSize]="8" nzAlign="center">
+      <nz-select
+        formControlName="selectedValue"
+        nzAllowClear="false"
+        nzPlaceHolder="Choose"
+        [nzDropdownMatchSelectWidth]="false"
+      >
+        <nz-option nzValue="Role List" nzLabel="Role List"></nz-option>
+        <nz-option nzValue="Awating Checker Approval" nzLabel="Awating Checker Approval"></nz-option>
+      </nz-select>
+
+      <ng-container *ngIf="isSelectedRoleList; else approveRejectBtns">
+        <button (click)="SetValue()" nz-button nzType="primary" title="Pending Count">
+          {{ pendingCheckerApprovalCount }}
+        </button>
+      </ng-container>
+
+      <ng-template #approveRejectBtns>
+        <button nz-button nzType="default" (click)="ApproveReject({},'Approved',true)" [disabled]="isApproveRejectDisabled() || roleForm.get('remark')?.value=='' || roleForm.get('remark')?.value.length<5" title="Approve All">Approve All</button>
+        <button nz-button nzType="default" (click)="ApproveReject({},'Rejected',true)" [disabled]="isApproveRejectDisabled() || roleForm.get('remark')?.value=='' || roleForm.get('remark')?.value.length<5" title="Reject All">Reject All</button>
+      </ng-template>
+
+      <button nz-button nzType="default" (click)="RefreshData()" title="Refresh">
+        <nz-icon nzType="sync" nzTheme="outline"></nz-icon>
+      </button>
+    </nz-space>
+  </nz-col>
+
+  <nz-col>
+    <nz-space nzDirection="horizontal" [nzSize]="8" nzAlign="center" class="justify-end">
+      <ng-container *ngIf="isSelectedRoleList">
+        <input nz-input placeholder="Search..." formControlName="search" />
+      </ng-container>
+
+      <ng-container *ngIf="!isSelectedRoleList">
+        <label class="ant-form-item-required">Remark:</label>
+        <input minlength="5" maxlength="50" formControlName="remark"
+          nz-input
+          formControlName="remark"
+          placeholder="Minimum 5 and Maximum 50 characters allowed"
+        />
+      </ng-container>
+
+      <button nz-button nzType="default" (click)="DownloadCSV()" title="Download">
+        <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+      </button>
+    </nz-space>
+  </nz-col>
+</nz-row>
+
+
+
+
+
+
+      <nz-card *ngIf="isSelectedRoleList"> 
+
+      <nz-table #basicTable1 [nzBordered]="true" [nzData]="filteredRoles" [nzShowTotal]="rangeTemplate1"
+        [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]"
+        [nzScroll]="{ y: '45vh' }">
+        <thead>
+          <tr>
+            <th nzAlign="center" nzWidth="120px">SR NO.</th>
+            @for (column of listOfColumnForUserRoles; track column) {
+            <th nzAlign="center" [nzWidth]="column.width" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+            <th nzAlign="center" nzWidth="120px">ACTION</th>
+
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable1.data; let i = index">
+            <td nzAlign="center">
+              {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+            </td>
+            <td nzAlign="center" nzEllipsis [title]="data.appName">
+              {{ data.appName }}
+            </td>
+            <td nzAlign="center">{{ data.roleName }}</td>
+            <td nzAlign="center">{{ data.roleDescription }}</td>
+            <td nzAlign="center">{{ data.userCount }}</td>
+            <td nzAlign="center">
+              <button nz-button nzType="link"[disabled]="data.isEditable==0"  (click)="GetUsersByRoleId(data)"
+                title="Update User Role">
+                <nz-icon nzType="user" nzTheme="outline"></nz-icon>
+              </button>
+              <button nz-button nzType="link" [disabled]="data.isEditable==0"  (click)="OpenRoleAuditModal(data)"
+                title="User Audit Trial">
+                <nz-icon nzType="menu-unfold" nzTheme="outline"></nz-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+          {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+      </nz-table>
+      </nz-card>
+
+<div *ngIf="!isSelectedRoleList">
+  <nz-card  >
+    <nz-table #basicTable2 [nzBordered]="true" [nzData]="awatingCheckerApprovalUserList"
+    [nzShowTotal]="rangeTemplate1" [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]"
+    [nzScroll]="{ x: '', y: '50vh' }">
+    <thead>
+      <tr>
+        <th nzAlign="center"  nzWidth="60px"><input formControlName="selectAllOrNot" type="checkbox"></th>
+        <th nzAlign="center" nzWidth="60px">SR NO.</th>
+        @for (column of awatingCheckApprovalColumns; track column) {
+        <th nzAlign="center"  [nzSortFn]="column.compare || null">{{ column.title }}
+        </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of awatingCheckerApprovalUserList; let i = index">
+        <td  nzAlign="center">
+        <input type="checkbox" (change)="CheckAllSelectedOrNot()" [(ngModel)]="data.isCheckBoxSelected" [ngModelOptions]="{standalone: true}" [disabled]="data.makerUserId==currentUserLoggedInId || data.userId==currentUserLoggedInId"></td>
+        <td nzAlign="center">
+          {{ (basicTable2.nzPageIndex - 1) * basicTable2.nzPageSize + i + 1 }}
+        </td>
+        <td nzAlign="center" nzEllipsis [title]="data.appName">
+          {{ data.appName }}
+        </td>
+        <td nzAlign="center">{{ data.userName }}</td>
+        <td nzAlign="center">{{ data.userRoleGranted[0] }}</td>
+        <td nzAlign="center">{{ data.userRoleRevoked[0] }}</td>
+        <td nzAlign="center">{{ data.actionTaken }}</td>
+        <td nzAlign="center">{{ data.makerDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+        <td nzAlign="center">{{ data.pendingSince == -1 ? 'Today': data.pendingSince == 1 ? data.pendingSince+' day':data.pendingSince+' days'}}</td>
+        <td nzAlign="center">
+          <button nz-button nzType="link" (click)="ApproveReject(data,'Approved',false)" [disabled]="data.remarks=='' || data.remarks.length<5 || !data.isCheckBoxSelected || roleForm.get('selectAllOrNot')?.value==true"  title="Approve">
+            <nz-icon nzType="check" nzTheme="outline"></nz-icon>
+          </button>
+          <button nz-button nzType="link" (click)="ApproveReject(data,'Rejected',false)"  title="Reject" [disabled]="data.remarks=='' || data.remarks.length<5 || !data.isCheckBoxSelected || roleForm.get('selectAllOrNot')?.value==true">
+            <nz-icon nzType="close" nzTheme="outline"></nz-icon>
+          </button>
+          <button nz-button nzType="link"  (click)="AuditTrialForCheckerApprovalList(data)"  title="Audit Trial">
+            <nz-icon nzType="menu-unfold" nzTheme="outline"></nz-icon>
+          </button>
+        </td>
+        <td><input type="text" minlength="5" [disabled]="!data.isCheckBoxSelected || roleForm.get('selectAllOrNot')?.value==true || isRemarkIsDisabled()" [(ngModel)]="data.remarks" [ngModelOptions]="{standalone: true}"  placeholder="Minimum 5 Chars"></td>
+      </tr>
+    </tbody>
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+      {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+  </nz-table>
+  </nz-card>
+</div>
+      
+  </nz-space>
+</form> -->
+
+
+
+
+
+
+
+<form [formGroup]="roleForm" nz-form [nzLayout]="'horizontal'">
+  <div nz-row [nzGutter]="16" nzAlign="middle" class="m-t-10 mx-h-40">
+    <div nz-col nzFlex="0 1 50%">
+      <nz-space>
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <nz-select
+              formControlName="selectedValue"
+              nzAllowClear="false"
+              nzPlaceHolder="Choose"
+              [nzDropdownMatchSelectWidth]="false"
+              class="w180"
+              >
+          <nz-option nzValue="Role List" nzLabel="Role List"></nz-option>
+          <nz-option nzValue="Awating Checker Approval" nzLabel="Awating Checker Approval"></nz-option>
+          </nz-select>
+          </nz-form-control>
+        </nz-form-item >
+        @if(isSelectedRoleList){
+          <nz-form-item *nzSpaceItem>
+            <nz-form-control>
+              <button (click)="SetValue()" nz-button nzType="primary" nz-tooltip="Awaiting For checker approval">
+                {{ pendingCheckerApprovalCount }}
+              </button>
+            </nz-form-control>
+          </nz-form-item >
+        }
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <button nz-button nzType="default" (click)="RefreshData()" nz-tooltip="Refresh">
+              <nz-icon nzType="sync" nzTheme="outline"></nz-icon>
+            </button>
+          </nz-form-control>
+        </nz-form-item >
+      </nz-space>
+    </div>
+    <div nz-col nz-flex nzFlex="0 1 50%" nzJustify="flex-end">
+      <nz-space>
+        
+        <!-- @if(isSelectedRoleList){ -->
+          <nz-form-item *nzSpaceItem>
+            <nz-form-control>
+              <input nz-input placeholder="Search" formControlName="search" />
+            </nz-form-control>
+          </nz-form-item >
+        <!-- }ks -->
+        <!-- @if(!isSelectedRoleList){
+          <nz-form-item *nzSpaceItem>
+            <nz-form-label nzRequired>Remark:</nz-form-label>
+            <nz-form-control
+            nz-tooltip
+            [nzTooltipTrigger]="
+              roleForm.get('remark')
+                ?.invalid 
+                ? 'hover'
+                : null
+            "
+            [nzValidateStatus]="
+              roleForm.get('remark')
+                ?.invalid 
+                ? 'error'
+                : ''
+            "
+            [nzTooltipTitle]="
+              roleForm.get('remark')
+                ?.invalid
+                ? 'Please Enter Remark'
+                : ''
+            "
+            nzTooltipPlacement="bottomLeft"
+            nzTooltipColor="red"
+          >  
+          <input minlength="5" maxlength="50" formControlName="remark"
+            nz-input
+            placeholder="Minimum 5 and Maximum 50 characters allowed"
+            (keydown)="preventLeadingSpace($event)"
+          />
+            </nz-form-control>
+          </nz-form-item >
+        } -->
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <button nz-button nzType="primary" (click)="DownloadCSV()" nz-tooltip="Download">
+              <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+            </button>
+          </nz-form-control>
+        </nz-form-item >
+      </nz-space>
+    </div>
+  </div>
+</form>
+
+<!-- Table Section for Role List -->
+<nz-card *ngIf="isSelectedRoleList"> 
+
+  <nz-table #basicTable1 [nzBordered]="true" [nzData]="filteredRoles" [nzShowTotal]="rangeTemplate1"
+    [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]"
+    [nzScroll]="{y: 'calc(100vh - 320px)'}">
+    <thead>
+      <tr>
+        <th nzAlign="center" nzWidth="60px !important">SR NO</th>
+        @for (column of listOfColumnForUserRoles; track column) {
+          @switch (column.title) {
+             @case ('USERS') {
+            <th
+              nzAlign="center"
+              [nzWidth]="column.width"
+              [nzSortFn]="column.compare"
+            >
+              {{ column.title }}
+            </th>
+          }
+          @default {
+            <th [nzWidth]="column.width" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          }
+        
+        }
+        <th nzAlign="center" nzWidth="80px">ACTION</th>
+
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of basicTable1.data; let i = index">
+        <td nzAlign="center">
+          {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+        </td>
+        <td  nzEllipsis [title]="data.appName">
+          {{ data.appName }}
+        </td>
+        <td >{{ data.roleName }}</td>
+        <!-- <td >{{ data.roleDescription }}</td> -->
+        <td nzAlign="center">{{ data.userCount }}</td>
+        <td nzAlign="center">
+          <button  nz-button nzType="link"[disabled]="data.isEditable==0"  (click)="GetUsersByRoleId(data)"
+            [nz-tooltip]="data.isEditable==0  ? 'Awaiting For Checker Approval' : 'Update User Role'">
+            <nz-icon nzType="user" nzTheme="outline"></nz-icon>
+          </button>
+          <button  nz-button nzType="link" (click)="OpenRoleAuditModal(data)"
+            nz-tooltip="Audit Trail">
+            <nz-icon nzType="menu-unfold" nzTheme="outline"></nz-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+      {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+  </nz-table>
+  </nz-card>
+
+  <!-- Awating Checker Approval List -->
+<div *ngIf="!isSelectedRoleList">
+  <nz-card  >
+    <nz-table #basicTable2 [nzBordered]="true" [nzData]="pendingfilteredRoles"
+    [nzShowTotal]="rangeTemplate1" [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]"
+    [nzScroll]="{ x: '',y: 'calc(100vh - 335px)' }">
+    <thead>
+      <tr>
+        <!-- <th [formGroup]="roleForm" nzLeft nzAlign="center" nzWidth="60px"><input formControlName="selectAllOrNot" type="checkbox" [disabled]="isSelectAllDisabled"></th> -->
+        <th nzLeft nzWidth="40px"
+            [nzChecked]="checked"
+            [nzIndeterminate]="indeterminate"
+            nzLabel="Select all"
+            (nzCheckedChange)="onAllChecked($event)"
+          ></th>
+        <th nzAlign="center" nzWidth="60px" nzLeft>SR NO.</th>
+        @for (column of awatingCheckApprovalColumns; track column) {
+          @switch (column.title) {
+             @case ('ACTION') {
+            <th
+              nzAlign="center"
+              [nzWidth]="column.width"
+              [nzRight]="column.stickyRight"
+            >
+              {{ column.title }}
+            </th>
+          }
+          @case ('REMARK') {
+            <th
+              nzAlign="center"
+              [nzWidth]="column.width"
+              [nzRight]="column.stickyRight"
+            >
+              {{ column.title }}
+            </th>
+          }
+          @default {
+        <th [nzWidth]="column.width" [nzLeft]="column.stickyLeft" [nzRight]="column.stickyRight" [nzSortFn]="column.compare || null">{{ column.title }}</th>
+          }
+          }
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of pendingfilteredRoles; let i = index">
+        <!-- <td  nzAlign="center" nzLeft>
+        <input type="checkbox" (change)="CheckAllSelectedOrNot(data.isCheckBoxSelected)" [(ngModel)]="data.isCheckBoxSelected" [ngModelOptions]="{standalone: true}" [disabled]="data.makerUserId==currentUserLoggedInId || data.userId==currentUserLoggedInId"></td> -->
+        <td nzLeft
+              [nzChecked]="setOfCheckedItems.has(data.userId)"
+              [nzDisabled]="data.makerUserId === currentUserLoggedInId || data.userId === currentUserLoggedInId"
+              [nzLabel]="data.userName"
+              (nzCheckedChange)="onItemChecked(data.userId, $event)"
+            ></td>
+        <td nzAlign="center"nzLeft>
+          {{ (basicTable2.nzPageIndex - 1) * basicTable2.nzPageSize + i + 1 }}
+        </td>
+        <td nzEllipsis [title]="data.appName" nzLeft>
+          {{ data.appName }}
+        </td>
+        <td nzEllipsis [title]="data.userName">{{ data.userName }}</td>
+        <td>{{ data.userRoleGranted[0] }}</td>
+        <td>{{ data.userRoleRevoked[0] }}</td>
+        <td>{{ data.actionTaken }}</td>
+        <td>{{ data.makerDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+        <td>{{ data.pendingSince == -1 ? 'Today': data.pendingSince == 1 ? data.pendingSince+' day':data.pendingSince+' days'}}</td>
+        <td nzRight ><input  type="text" minlength="5" [disabled]="!setOfCheckedItems.has(data.userId) || setOfCheckedItems.size > 1" [(ngModel)]="data.remarks" [ngModelOptions]="{standalone: true}"  placeholder="Minimum 5 characters" (keydown)="preventLeadingSpace($event)"></td>        
+        <td nzRight nzAlign="center">
+          <button  nz-button nzType="link" (click)="ApproveReject(data,'Approved',false)" [disabled]="data.remarks=='' || data.remarks.length<5 " nz-tooltip nzTooltipTitle="Approve">
+            <nz-icon nzType="check" nzTheme="outline" [ngClass]="{ 'enabled-icon': !isActionDisabled(data), 'disabled-icon': isActionDisabled(data) }"></nz-icon>
+          </button>
+          <button  nz-button nzType="link" (click)="ApproveReject(data,'Rejected',false)"   [disabled]="data.remarks=='' || data.remarks.length<5 " nz-tooltip nzTooltipTitle="Reject">
+            <nz-icon nzType="close" nzTheme="outline"  [ngClass]="{ 'enabled-reject-icon': !isActionDisabled(data), 'disabled-icon': isActionDisabled(data) }"></nz-icon>
+          </button>
+          <button  nz-button nzType="link"  (click)="AuditTrialForCheckerApprovalList(data)"  nz-tooltip="Audit Trail">
+            <nz-icon nzType="menu-unfold" nzTheme="outline"></nz-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+      {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+  </nz-table>
+  </nz-card>
+</div>
+
+<!-- Audit Trial Modal -->
+
+<nz-modal [nzFooter]="null" [nzWidth]="'900px'" [(nzVisible)]="isShowRoleAuditModal"  (nzOnCancel)="CloseRoleAuditModal()"
+  [nzTitle]="'Audit Trail : ' +editableSelectedRole" [nzMaskClosable]="'false'">
+  <ng-container *nzModalContent>
+    <div>
+      <nz-table #basicTable [nzBordered]="true" [nzData]="roleAuditData" [nzShowPagination]="true"
+      [nzShowTotal]="rangeTemplate1" [nzPageSize]="10" [nzScroll]="{  x:'1100px',y: '55vh' }" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]">
+        <thead>
+          <tr>
+            <th nzWidth="60px" nzAlign="center">SR.No</th>
+            <th nzWidth="100px" >{{ isTango === 'apple' ? 'DOMAIN ID' : 'EMP ID' }}</th>
+            <th nzWidth="200px" >USER NAME</th>
+            <th nzWidth="400px" >ACTION TAKEN</th>
+            <th nzWidth="250px" >ACTION BY</th>
+            <!-- <th nzWidth="220px">ACTION PERFORMER ROLE</th> -->
+            <th nzWidth="200px" >ACTION ON DATE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable.data; let i = index">
+            <td nzAlign="center" >
+              {{ (basicTable.nzPageIndex - 1) * basicTable.nzPageSize + i + 1 }}
+            </td>            
+            <td nzEllipsis [title]="data.empId">{{ data.empId }}</td>
+            <td>{{ data.userName }}</td>
+            <td>{{ data.actionTaken }}</td>
+            <td>{{ data.actionPerformerName }}</td>
+            <!-- <td>{{ data.actionPerformerRole }}</td> -->
+            <td>{{ data.actionOnDt | date:'dd-MM-yyyy hh:mm a' }}</td>
+          </tr>
+        </tbody>
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+          {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+      </nz-table>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Update User Role Modal -->
+
+<nz-modal 
+  [nzBodyStyle]="{height:'150px',overflow: 'scroll'}" 
+  [nzFooter]="modalFooterTpl"
+  [nzWidth]="'90vh'"
+  [(nzVisible)]="isShowRoleUpdateModal" (nzOnCancel)="CloseRoleUpdateModal()"
+  [nzTitle]="'Update User Role :' + editableSelectedRole"
+  [nzMaskClosable]="'false'">
+  <ng-container *nzModalContent>
+    <nz-form-item >
+      <nz-form-control nzFlex>
+        <div >
+        <nz-select class="abc" nzMode="multiple" nzAllowClear [(ngModel)]="selectedUsersByRole" [nzDropdownMatchSelectWidth]="false"
+          nzPlaceHolder="Select Users">
+          <nz-option  *ngFor="let data of allUsersList" [nzLabel]="data.empId + ' - ' + data.userName" [nzValue]="data.userId"></nz-option>
+        </nz-select></div>
+      </nz-form-control>
+    </nz-form-item >
+  </ng-container>
+  <ng-template #modalFooterTpl>
+    <button nz-button nzType="primary" type="button" (click)="UpdateRole()" >
+      Update
+    </button>
+  </ng-template>
+</nz-modal>
+
+
+
+<!-- Audit Trial Modal For Pending Checker Approval -->
+
+<nz-modal [nzFooter]="null" [nzWidth]="'900px'"  [(nzVisible)]="isShowRoleAuditModalForPendingCheckerApproval" (nzOnCancel)="CloseRoleAuditModalForPendingCheckerApproval()"
+  [nzTitle]="'Audit Trail : '+editableSelectedRole" [nzMaskClosable]="'false'">
+  <ng-container *nzModalContent>
+    <div>
+      <nz-table #basicTable3 [nzBordered]="true" [nzData]="userActionsTrackerList" [nzShowPagination]="true"
+      [nzShowTotal]="rangeTemplate1" [nzPageSize]="10" [nzScroll]="{  x:'1100px',y: '55vh' }" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]">
+        <thead>
+          <tr>
+            <th nzWidth="60px" nzAlign="center">SR.No</th>
+            <th nzWidth="150px" >{{ isTango === 'apple' ? 'DOMAIN ID' : 'EMP ID' }}</th>
+            <th nzWidth="120px" >USER NAME</th>
+            <th nzWidth="400px" >ACTION TAKEN</th>
+            <th nzWidth="250px" >ACTION BY</th>
+            <!-- <th nzWidth="220px">ACTION PERFORMER ROLE</th> -->
+            <th nzWidth="170px" >ACTION ON DATE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable3.data; let i = index">
+            <td nzAlign="center">{{ i + 1 }}</td>
+            <td nzEllipsis [title]="data.empId">{{ data.empId }}</td>
+            <td>{{ data.userName }}</td>
+            <td  nzEllipsis [title]="data.actionTaken">{{ data.actionTaken }}</td>
+            <td>{{ data.actionPerformerName }}</td>
+            <!-- <td>{{ data.actionPerformerRole }}</td> -->
+            <td>{{ data.actionOnDt  | date:'dd-MM-yyyy hh:mm a' }}</td>
+          </tr>
+        </tbody>
+         <ng-template #rangeTemplate1 let-range="range" let-total>
+          {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+      </nz-table>
+    </div>
+  </ng-container>
+</nz-modal>

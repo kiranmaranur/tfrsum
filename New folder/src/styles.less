@@ -1,0 +1,480 @@
+/* You can add global styles to this file, and also import other style files */
+// @import './theme.less';
+@import './themes/@{theme}-theme.less';
+@import './utility.less'; //tailwind utility classes
+@import './tags.less';
+// rest of the cutosm classes at the end of al
+@import './custom.less';
+
+
+.spin-global.ant-spin-nested-loading > div > .ant-spin.ant-spin-spinning {
+  min-height: 100vh;
+  z-index: 99999;
+  position:fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(-30px);
+  > .spin-global-icon {
+    font-size: 60px;
+    position: absolute;
+    top: calc(50% - 20px);
+    position: fixed;
+  }
+}
+
+.@{layout-prefix-cls} {
+  &-header {
+    color: #000;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 9;
+    transition: left 0.2s;
+    line-height: 48px;
+    -webkit-box-shadow: 0px 4px 4px 0px rgba(23, 72, 158, 0.1);
+    -moz-box-shadow: 0px 4px 4px 0px rgba(23, 72, 158, 0.1);
+    box-shadow: 0px 4px 4px 0px rgba(23, 72, 158, 0.1);
+    height: auto;
+    padding: 0;
+    background: #ffffff;
+    .header {
+      padding: 0 16px;
+    }
+    &-header {
+      height: 0;
+    }
+  }
+}
+
+.ant-menu-horizontal:not(.ant-menu-dark) > .ant-menu-item,
+.ant-menu-horizontal:not(.ant-menu-dark) > .ant-menu-submenu {
+  padding: 0 0px;
+}
+
+
+
+
+.@{menu-prefix-cls} {
+  &-horizontal {
+    
+    > &-item:hover,
+    > &-submenu &-submenu-title:hover {
+      background-color: @secondary-color;
+    }
+    > .@{menu-prefix-cls}-item,.@{menu-prefix-cls}-submenu > .@{menu-prefix-cls}-submenu-title {
+      padding: 0;
+      a ,&{
+        // color: #fff;
+        // display: flex;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 0 20px;
+        &:hover {
+          color: #fff;
+
+          // background-color: @secondary-color;
+        }
+        .anticon {
+          // line-height: 40px;
+          margin-right: 8px;
+          vertical-align: -0.235em;
+        }
+      }
+
+      &::after {
+        border-bottom: none;
+      }
+
+      &-selected {
+        a {
+          color: @color-1 !important;
+        }
+      }
+    }
+    &:not(.@{menu-prefix-cls}-dark) {
+      > .@{menu-prefix-cls}-item,
+      > .@{menu-prefix-cls}-submenu {
+        top: 0px;
+
+        &-selected{
+          background-color: rgba(255, 255, 255, 0.3);
+        }
+        &:hover{
+          background-color: @secondary-color;
+          
+        }
+        &:hover,
+        &-open,
+        &-active,
+        &-selected {
+          color: @color-1;
+          // height: 50px;
+          align-items: center;
+          
+          &::after {
+            border-bottom: none;
+          }
+        }
+      }
+    }
+  }
+   
+}
+&-popup > .@{menu-prefix-cls} {
+      background-color: red !important;
+    }
+// .@{menu-prefix-cls} {
+//   margin: 0px -18px;
+//   // line-height: 50px !important;
+//   align-items: center;
+//   // display: flex;
+
+// }
+
+.kz-content {
+  min-height: calc(100vh - 160px) !important;
+  padding: 0px 20px;
+  margin-top: 120px;
+}
+
+//ant-btn
+.@{btn-prefix-cls} {
+  
+  &:hover
+  {
+    background-color: #83cfef;
+    color: @primary-color;
+    border-color: #83cfef;
+  }
+ 
+  
+   &:focus-visible,&:focus {
+   color: #000;
+   background: #fff;
+   border-color:rgb(217,217,217)
+  }
+   &:focus:hover,
+  &:focus-visible:hover {
+    background-color: #83cfef !important;
+    color: @primary-color !important;
+    border-color: #83cfef !important;
+  }
+  
+  // font-size: 12.5px;
+  &-outline {
+    background-color: white;
+    color: @primary-color;
+    border-color: @primary-color;
+    &:focus {
+      background-color: @grey-shade-3;
+      color: @primary-color;
+      border-color: @primary-color;
+    }
+    &:hover {
+      background-color: @grey-shade-3;
+      color: @primary-color;
+      border-color: @primary-color;
+    }
+  }
+
+  &-link {
+    background-color: transparent;
+    color: @primary-color ;
+    border: 0px none;
+  height: 15px;
+    &:focus ,&:focus:hover,
+  &:focus-visible:hover{
+      background-color: transparent !important;
+      border: 0px none;
+      color: @primary-color;
+    }
+    &:hover {
+      background-color: transparent !important;
+      color: @secondary-color;
+      border: 0px none;
+    }
+  }
+
+  &-ghost {
+    background-color: #394b5d;
+    border: 0px none; //solid @secondary-color;
+    color: white;
+    &:focus {
+      background-color: #616b72;
+      border: 0px none; //solid @secondary-color;
+      color: white;
+    }
+    &:hover {
+      background-color: #616b72;
+      color: white;
+      // border-color:@tzGrey;
+    }
+  }
+
+  &-primary {
+    background-color: @primary-color;
+    border: 0px none; //solid @secondary-color;
+    color: #fff;
+    &:focus ,&:focus-visible{
+      background-color: @primary-color;
+      border: 0px none; //solid @secondary-color;
+      color: #fff;
+    }
+    &:hover ,&:active ,&:focus:hover,&:focus-visible:hover {
+      background-color: @secondary-color !important;
+      color: #fff !important;
+      // border-color: #000;
+    }
+  }
+
+  &-flat {
+    background-color: transparent;
+    border: 0px none; //solid @secondary-color;
+    color: #4d4d4d;
+    // font-size: 28px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: block;
+
+    &:active {
+      background-color: transparent;
+      // border: 1px solid @secondary-color;
+      color: @primary-color;
+    }
+    &:hover,
+    &:focus {
+      background-color: transparent;
+      color: @secondary-color;
+      // border-color: @secondary-color;
+    }
+    > .anticon {
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+  height: 30px;
+}
+
+//page-header
+.@{pageheader-prefix-cls} {
+  &-heading {
+    &-title {
+      font-weight: 700;
+      margin-right: 8px;
+    }
+  }
+}
+
+.ant-page-header {
+  margin: 0 -12px;
+  padding: 4px 12px 4px 12px;
+  // position: sticky;
+  // top: 112px;
+  // z-index: 8;
+  // background-color: #efefef;
+}
+
+.@{card-prefix-cls} {
+  font-size: 14px;
+  &-head {
+    border-bottom: 0 none;
+    &-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+  margin-bottom: 8px ;
+
+  &-body {
+    padding-bottom: 0px !important;
+  }
+}
+
+//Table
+.ant-table-tbody > tr:nth-child(even) > td {
+  background-color: @component-background;
+}
+.ant-table-tbody > tr:nth-child(odd) > td {
+  background-color: @background-color-base;
+}
+.ant-table-tbody > tr > td {
+  padding: 4px 8px;
+}
+.ant-table-thead > tr > th {
+  color: @color-6;
+}
+
+.@{table-prefix-cls} {
+  // ============================ Sorter ============================
+  &-thead th.@{table-prefix-cls}-column-has-sorters {
+    &:hover{
+      background: @primary-color !important;
+    }
+    &.@{table-prefix-cls}-cell-fix-left:hover,
+    &.@{table-prefix-cls}-cell-fix-right:hover {
+      background: @primary-color !important;
+    }
+  }
+  
+}
+.ant-table-thead > tr > th {
+     background : @table-header-bg !important;
+}
+//pagination
+.ant-pagination {
+  font-size: 11px;
+  margin: 14px 0;
+}
+.ant-pagination-options-size-changer.ant-select {
+  font-size: 11px;
+}
+.ant-pagination-options-size-changer.ant-select > .ant-select-selector {
+  height: 24px;
+}
+.ant-pagination-options {
+  .ant-select-single .ant-select-selector .ant-select-selection-item,
+  .ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+    line-height: 22px;
+  }
+}
+
+.ant-table-pagination.ant-pagination {
+    margin: 10px 0;
+}
+
+.btn-switchroles {
+  cursor: pointer;
+  height: 48px;
+  padding-left: 8px;
+  padding-right: 8px;
+  strong{
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  span{
+    line-height: 1;
+  }
+  // &:hover {
+  //   background-color: @primary-1;
+  // }
+
+  .usericon {
+    background-color: @primary-color;
+    height: 34px;
+    width: 34px;
+    text-align: center;
+    color: white !important;
+    line-height: 34px;
+    font-size: 20px;
+    border-radius: 50%;
+  }
+}
+//modal
+// @{ant-prefix}-modal{
+//   &-close {
+//     &:focus,
+//     &:hover {
+//       color: #fff;
+//     }
+//   }
+// }
+
+.ant-modal-close:focus,
+.ant-modal-close:hover {
+  color: #fff;
+}
+//descriptions
+
+.@{descriptions-prefix-cls} {
+  &-item-label {
+    font-size: 11px;
+    color: @color-5;
+    font-weight: bold;
+  }
+}
+.ant-descriptions-bordered .ant-descriptions-item-label {
+  background-color: @color-6;
+}
+
+.confCard{
+  margin: 0px 50px 50px 50px;
+}
+.saveConfig{
+  margin-right: 50px;
+}
+.m-t-10{
+  margin-top: 10px;
+}
+
+.ant-page-header-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -25px;
+    height: 35px;
+}
+.row-button{
+  height: 20px !important;
+}
+.dropdownheight{
+.ant-select-dropdown {
+    contain: initial;
+    height: 168px !important;
+}  }
+
+.ant-menu-horizontal[_ngcontent-ng-c3631527751]:not(.ant-menu-dark) > .ant-menu-item[_ngcontent-ng-c3631527751], .ant-menu-horizontal[_ngcontent-ng-c3631527751]:not(.ant-menu-dark) > .ant-menu-submenu[_ngcontent-ng-c3631527751] {
+    margin-top: -1px;
+    margin-bottom: 0;
+    padding: 0 0px !important;
+}
+.ant-btn-primary[disabled],.ant-btn-primary[disabled]:hover{
+  background: #dcdcdc !important;
+  color: rgba(0, 0, 0, 0.25) !important;
+}
+.ant-menu{
+    border: none;
+    background: @primary-color !important;
+    color: #ffffff;
+    line-height: 44px !important;
+    &.ant-menu-horizontal{
+         .ant-menu-submenu{
+            margin: 0 !important;
+            top:0 !important;
+            padding: 0 !important;
+            .ant-menu-submenu-title{
+                padding: 0 20px !important;
+            }
+            &.ant-menu-item-selected, &:hover{
+                background: rgba(255,255,255,0.3);                
+            }
+
+            &:after{
+                content: none;
+            }
+         }
+        .ant-menu-item{
+            margin: 0 !important;
+            top:0 !important;
+
+            &:after{
+                content: none;
+            }
+            &.ant-menu-item-selected, &:hover{
+                background: rgba(255,255,255,0.3);                
+            }
+
+            a{
+                color: #ffffff;
+            }
+        }
+    }
+}
+.ant-menu-vertical{
+   background: white !important;
+    color: #000000;
+}
+
+
+

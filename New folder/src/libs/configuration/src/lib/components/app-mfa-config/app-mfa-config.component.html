@@ -1,0 +1,258 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<div nz-row>
+  <nz-space>
+    <nz-select
+      *nzSpaceItem
+      [(ngModel)]="userStatus"
+      (ngModelChange)="filterUsers($event)"
+      class="w180 mb-2"
+    >
+      <nz-option nzLabel="All" nzValue="all"></nz-option>
+      <nz-option
+        nzLabel="Awaiting Checker Approval"
+        nzValue="pending"
+      ></nz-option>
+    </nz-select>
+
+    @if(userStatus === 'all') {
+    <button
+      *nzSpaceItem
+      nz-button
+      (click)="getCheckerApprovalCount()"
+      nzType="primary"
+      nzTooltipTitle="Awaiting For Checker Approval"
+      nz-tooltip
+    >
+      {{ pendingApprovalCount }}
+    </button>
+    }
+  </nz-space>
+</div>
+
+<nz-card>
+  <nz-table
+  #sortTable
+  [nzData]="twoFactAuthDetails"
+  nzBordered
+  [nzShowTotal]="rangeTemplate"
+  [nzPageSize]="10"
+  nzShowSizeChanger
+  [nzPageSizeOptions]="[10, 25, 50, 100]"
+>
+  <thead>
+    <tr>
+      <th nzWidth="60px" nzAlign="center">SR. NO.</th>
+      @for (column of listOfColumn; track column) {
+      <th
+        [nzSortFn]="column.compare"
+        [nzSortPriority]="column.priority"
+        nzAlign="left"
+      >
+        {{ column.title }}
+      </th>
+      }
+      <th nzAlign="center">2FA</th>
+      <th nzAlign="center">EMAIL</th>
+      <th nzAlign="center">SMS</th>
+      <th nzAlign="center">OVERRIDE</th>
+      <th nzAlign="center">RESTRICTED</th>
+
+      @if(userStatus === 'pending') {
+      <th nzAlign="center">REMARK</th>
+      }
+
+      <th nzAlign="center">ACTION</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (data of sortTable.data; track data; let i= $index) {
+    <tr>
+      <td nzAlign="center">
+        {{ (sortTable.nzPageIndex - 1) * sortTable.nzPageSize + (i + 1) }}
+      </td>
+      <td>{{ data.appName === 'TFRS' ? 'USER MANAGEMENT' : data.appName }}</td>
+      <td nzAlign="center">
+        <label
+          nz-checkbox
+          [(ngModel)]="data.isTwoFactorEnabled"
+          (ngModelChange)="onTwoFactorChange(data, $event)"
+          [nzDisabled]="
+            data.isEditable === 0 ||
+            (data.isEditable === 1 && userStatus !== 'all')
+          "
+          [ngClass]="{ highlight: data.highLightList?.isTwoFactorEnabled }"
+        ></label>
+      </td>
+      <td nzAlign="center">
+        <label
+          nz-checkbox
+          [(ngModel)]="data.isEmail"
+          (ngModelChange)="data.isEmail = $event ? 1 : 0"
+          [nzDisabled]="
+            data.isTwoFactorEnabled !== 1 ||
+            data.isEditable === 0 ||
+            (data.isEditable === 1 && userStatus !== 'all')
+          "
+          [ngClass]="{ highlight: data.highLightList?.isEmail }"
+        ></label>
+      </td>
+      <td nzAlign="center">
+        <label
+          nz-checkbox
+          [(ngModel)]="data.isSms"
+          (ngModelChange)="data.isSms = $event ? 1 : 0"
+          [nzDisabled]="
+            data.isTwoFactorEnabled !== 1 ||
+            data.isEditable === 0 ||
+            (data.isEditable === 1 && userStatus !== 'all')
+          "
+          [ngClass]="{ highlight: data.highLightList?.isSms }"
+        ></label>
+      </td>
+      <td nzAlign="center">
+        <label
+          nz-checkbox
+          [(ngModel)]="data.isOverride"
+          (ngModelChange)="data.isOverride = $event ? 1 : 0"
+          [nzDisabled]="
+            data.isEditable === 0 ||
+            (data.isEditable === 1 && userStatus !== 'all') ||
+            data.isTwoFactorEnabled !== 1
+          "
+          [ngClass]="{ highlight: data.highLightList?.isOverride }"
+        ></label>
+      </td>
+      <td nzAlign="center">
+        <label
+          nz-checkbox
+          [(ngModel)]="data.isRestricted"
+          (ngModelChange)="data.isRestricted = $event ? 1 : 0"
+          [nzDisabled]="
+            data.isEditable === 0 ||
+            (data.isEditable === 1 && userStatus !== 'all') || 
+            data.appName=='TFRS'
+          "
+          [ngClass]="{ highlight: data.highLightList?.isRestricted }"
+        ></label>
+      </td>
+      @if(userStatus === 'pending') {
+      <td nzAlign="center">
+        <input
+          nz-input
+          [(ngModel)]="data.isRemarks"
+          [disabled]="data.isEditable === 0"
+          placeholder="Minimum 5 Chars"
+          minlength="5"
+        />
+      </td>
+      }
+      <td nzAlign="center">
+        <nz-space>
+          @if(userStatus !== 'pending') {
+          <button
+            *nzSpaceItem
+            nz-button
+            nzType="link"
+            (click)="saveAppConfig(data)"
+            nz-tooltip="Save"
+            [disabled]="data.isEditable === 0"
+          >
+            <nz-icon nzType="save" nzTheme="outline" />
+          </button>
+          } @if(userStatus === 'pending') {
+          <button
+            *nzSpaceItem
+            nz-button
+            nzType="link"
+            [disabled]="data.isEditable === 0"
+            (click)="approveRejectSingleRec(data, 'Approved')"
+            nz-tooltip="Approve"
+          >
+            <nz-icon nzType="check" nzTheme="outline" />
+          </button>
+          <button
+            *nzSpaceItem
+            nz-button
+            nzType="link"
+            [disabled]="data.isEditable === 0"
+            (click)="approveRejectSingleRec(data, 'Rejected')"
+            nz-tooltip="Reject"
+          >
+            <nz-icon nzType="close" nzTheme="outline" />
+          </button>
+          }
+          <button
+            nz-button
+            *nzSpaceItem
+            nzType="link"
+            (click)="
+              auditTrailAll(
+                data,
+                userStatus === 'pending' ? 'AwaitingChecker' : ''
+              )
+            "
+            nz-tooltip="Audit Trail"
+          >
+            <nz-icon nzType="menu-unfold" nzTheme="outline" />
+          </button>
+        </nz-space>
+      </td>
+    </tr>
+    }
+  </tbody>
+  <ng-template #rangeTemplate let-range="range" let-total>
+    {{ range[0] }}-{{ range[1] }} of {{ total }} items
+  </ng-template>
+</nz-table>
+</nz-card>
+
+
+<nz-modal
+  [(nzVisible)]="isShowAuditModal"
+  [nzWidth]="'900px'"
+  [nzTitle]="modalTitle"
+  [nzContent]="modalContent"
+  [nzFooter]="null"
+  (nzOnCancel)="handleCancel()"
+  [nzMaskClosable]="false"
+>
+  <ng-template #modalTitle>Audit Trail</ng-template>
+  <ng-template #modalContent>
+    <nz-table
+      #auditTable
+      nzBordered
+      [nzShowTotal]="rangeTemplate"
+      [nzData]="auditList"
+      [nzPageSize]="10"
+      nzShowSizeChanger
+      [nzPageSizeOptions]="[10,25,50,100]"
+      [nzScroll]="{ x: 'scroll',y: '47vh' }"
+    >
+      <thead>
+        <tr>
+          <th nzWidth="60px" nzAlign="center">SR. NO.</th>
+          <th nzWidth="350px">ACTION TAKEN</th>
+          <th nzWidth="220px">ACTION BY</th>
+          <th nzWidth="150px">ACTION ON DATE</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (data of auditTable.data; track data; let i= $index) {
+        <tr>
+          <td nzAlign="center">
+            {{ (auditTable.nzPageIndex - 1) * auditTable.nzPageSize + (i + 1) }}
+          </td>
+          <td nzEllipsis [title]="data.actionTaken">{{ data.actionTaken }}</td>
+          <td nzEllipsis [title]="data.actionTaken">{{ data.actionBy }}</td>
+          <td nzEllipsis [title]="data.actionTaken">
+            {{ data.actionOn | date : 'dd-MM-yyyy hh:mm a' }}
+          </td>
+        </tr>
+        }
+      </tbody>
+      <ng-template #rangeTemplate let-range="range" let-total>
+        {{ range[0] }}-{{ range[1] }} of {{ total }} items
+      </ng-template>
+    </nz-table>
+  </ng-template>
+</nz-modal>

@@ -1,0 +1,31 @@
+<nz-table #basicTable1 [nzBordered]="true" [nzData]="userDeptMstHistList" [nzShowTotal]="rangeTemplate1"
+    [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]" [nzScroll]="{   y: '49vh' }">
+        <thead>
+            <tr>
+                <th nzAlign="center" nzWidth="60px">SR NO.</th>
+                <th nzWidth="140px">DEPARTMENT NAME</th>
+                <th nzWidth="300px">ACTION TAKEN</th>
+                <th nzWidth="200px">ACTION BY</th>
+                <th nzWidth="140px">ACTION ON DATE</th>
+                
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let data of basicTable1.data; let i = index">
+                <td nzAlign="center">
+                    {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+                </td>
+                <td nzEllipsis [title]="data.deptName">
+                    {{ data.deptName }}
+                </td>
+                <td nzEllipsis [title]="data.actionTaken">{{ data.actionTaken }}</td>
+                <td nzEllipsis [title]="data.actionBy">{{ data.actionBy }}</td>
+                <td>{{ data.actionOn | date:'dd-MM-yyyy hh:mm a' }}</td>
+
+            </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+    </nz-table>

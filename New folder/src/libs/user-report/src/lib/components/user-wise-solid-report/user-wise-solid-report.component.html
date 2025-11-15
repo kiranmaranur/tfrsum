@@ -1,0 +1,135 @@
+<nz-page-header>
+  <nz-page-header-title>
+    <span nz-icon nzType="" nzTheme="fill"></span>Users SOL ID Report
+  </nz-page-header-title>
+</nz-page-header>
+<form
+  nz-form
+  [formGroup]="solIdForm"
+  nzLayout="vertical"
+  class="h4 mh-56"
+  (ngSubmit)="searchForm()"
+>
+  <div nz-row [nzGutter]="'16'" nzJustify="space-between" nzAlign="bottom">
+    <div nz-col nzFlex="0 1 20%">
+      <nz-form-item>
+        <nz-form-label nzFor="userId">SOL ID</nz-form-label>
+        <nz-form-control
+          nz-tooltip
+          [nzTooltipTrigger]="
+            solIdForm.get('solId')?.invalid &&
+            (solIdForm.get('solId')?.dirty || solIdForm.get('solId')?.touched)
+              ? 'hover'
+              : null
+          "
+          [nzValidateStatus]="
+            solIdForm.get('solId')?.invalid &&
+            (solIdForm.get('solId')?.dirty || solIdForm.get('solId')?.touched)
+              ? 'error'
+              : ''
+          "
+          [nzTooltipTitle]="
+            solIdForm.get('solId')?.invalid &&
+            (solIdForm.get('solId')?.dirty || solIdForm.get('solId')?.touched)
+              ? 'Please enter SOL ID'
+              : ''
+          "
+          nzTooltipPlacement="bottomLeft"
+          nzTooltipColor="red"
+        >
+          <nz-input-group
+            nzSearch
+            [nzAddOnAfter]="SearchIcon"
+            [nzSuffix]="CloseIcon"
+          >
+            <input
+              formControlName="solId"
+              nz-input
+              (input)="onUserInput($event)"
+              placeholder="SOL ID"
+            />
+          </nz-input-group>
+          <ng-template #empID let-control>
+            @if (control.errors?.['required']) { Please Enter SOL ID }
+          </ng-template>
+
+          <ng-template #CloseIcon>
+            @if (hasInput) {
+            <span
+              nz-icon
+              nzType="close-circle"
+              nzTheme="fill"
+              style="color: gray"
+              (click)="cancel()"
+            ></span>
+            }
+          </ng-template>
+
+          <ng-template #SearchIcon>
+            <button nz-button nzType="primary">
+              <span nz-icon type="submit" nzType="search"></span>
+            </button>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzFlex="none">
+      <nz-form-item>
+        <nz-form-control>
+          <button
+            nz-button
+            type="button"
+            (click)="DownloadCSV()"
+            nz-tooltip="Download"
+            nzType="primary"
+          >
+            <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+</form>
+
+<nz-card>
+  <nz-table
+    #basicTable1
+    [nzBordered]="true"
+    [nzData]="userDetailsBySolIdList"
+    [nzShowTotal]="rangeTemplate1"
+    [nzPageSize]="10"
+    nzShowSizeChanger
+    [nzPageSizeOptions]="[10, 25, 50, 100]"
+    [nzScroll]="{ y: 'calc(100vh - 325px)' }"
+  >
+    <thead>
+      <tr>
+        <th nzAlign="center" nzWidth="60px">SR NO.</th>
+        @for (column of userActivityColumns; track column) {
+        <th [nzWidth]="column.width" [nzSortFn]="column.compare">
+          {{ column.title }}
+        </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of basicTable1.data; let i = index">
+        <td nzAlign="center">
+          {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+        </td>
+        <td nzEllipsis [title]="data.userId">
+          {{ data.userId }}
+        </td>
+        <td>{{ data.userName }}</td>
+        <td>{{ data.roleName }}</td>
+        <td>{{ data.branchName }}</td>
+        <td>{{ data.solId }}</td>
+        <td>{{ data.status }}</td>
+      </tr>
+    </tbody>
+
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+      {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+  </nz-table>
+</nz-card>

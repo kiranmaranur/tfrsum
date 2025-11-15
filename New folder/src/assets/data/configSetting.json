@@ -1,0 +1,19 @@
+{
+ "apiBaseUrl" : "http://localhost:8084/userManagement/",
+    "fingerAuthUrl" : "http://103.247.149.76:8080/FingerPrintAuth",
+    "scanDeviceApiUrl" : "http://localhost:8004/mfs100/",
+    "isRequestEncrypted"    : false,
+    "isResponseEncrypted"   : false,
+    "isLdapServiceCall"     : "N",
+    "isFingerAuth"          : false,
+    "isSamlConfigured"      : false,
+    "isSamlEnabled"         : false,
+    "clientId"              : "8071f85a-8601-45fb-a7e5-c46382e93e3a",
+    "redirectUri"           : "https://tradezone.finfisher.co.in:7443/Saml",
+    "tenantId"              : "6bd8a931-0443-4d56-85b6-4fc11bd8d1b5",
+    "mode"                  :"dev",
+    "samlRedirectUrl"       : "saml2/authenticate/oam-saml?RelayState=TFRS",
+    "samlLogOutUrl"         : "https://ssouat.aubankuat.in/oam/server/logout",
+     "appName"               : "TFRS"
+
+}

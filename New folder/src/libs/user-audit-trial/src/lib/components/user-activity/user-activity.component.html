@@ -1,0 +1,106 @@
+<nz-page-header  >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span> User Activity
+    </nz-page-header-title>
+  </nz-page-header>
+<form nz-form [formGroup]="userActivityForm">
+    <div nz-row [nzGutter]="'16'" nzAlign="bottom" class="ml-1 h40">
+        <div nz-col nzFlex="0 1 22%" >
+            <nz-form-item>
+                <nz-form-label>Date Range</nz-form-label>
+                <nz-form-control
+                    nz-tooltip
+                  [nzTooltipTrigger]="
+                    userActivityForm.get('dateRange')?.invalid && 
+                  (userActivityForm.get('dateRange')?.dirty || userActivityForm.get('dateRange')?.touched)
+                      ? 'hover'
+                      : null
+                  "
+                  [nzValidateStatus]="
+                    userActivityForm.get('dateRange')?.invalid && 
+                  (userActivityForm.get('dateRange')?.dirty || userActivityForm.get('dateRange')?.touched)
+                      ? 'error'
+                      : ''
+                  "
+                  [nzTooltipTitle]="
+                    userActivityForm.get('dateRange')?.invalid && 
+                  (userActivityForm.get('dateRange')?.dirty || userActivityForm.get('dateRange')?.touched)
+                      ? 'Please Select Date Range'
+                      : ''
+                  "
+                  nzTooltipPlacement="bottomLeft"
+                  nzTooltipColor="red"
+                >
+                    <nz-range-picker nzFormat="dd-MM-yyyy" [nzPlaceHolder]="['From Date', ' To Date']"
+                        formControlName="dateRange" [nzDisabledDate]="disabledDate" nzFormat="dd-MM-yyyy"
+                        >
+                    </nz-range-picker>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 5%">
+            <nz-form-item>
+                <nz-form-control>
+                    <nz-space>
+                        <button *nzSpaceItem nz-button nzType="primary" (click)="GetData()">Go</button>
+                    </nz-space>
+                </nz-form-control></nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 5%">
+            <nz-form-item>
+                <nz-form-control>
+                    <nz-space>
+                        <button *nzSpaceItem nz-button
+                        (click)="ResetForm()"
+                        nzType="primary">Reset</button>
+                    </nz-space>
+                </nz-form-control></nz-form-item>
+        </div>
+        <div nz-col nzFlex="auto">
+            <nz-form-item>
+                <nz-form-control>
+                    <div nz-row nzJustify="end" nzAlign="middle" nzGutter="8">
+                        <nz-space>
+                            <input *nzSpaceItem type="text" nz-input placeholder="Search" formControlName="searchText"/>
+                            <button *nzSpaceItem nz-button type="button" (click)="DownloadCSV()" nz-tooltip="Download" nzType="primary">
+                                <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+                            </button>
+                        </nz-space>
+                    </div>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+    </div>
+</form>
+    <nz-card>
+        <nz-table #basicTable1 [nzBordered]="true" [nzData]="userActionTrackerList" [nzShowTotal]="rangeTemplate1"
+        [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]" [nzScroll]="{  y: 'calc(100vh - 325px)' }">
+        <thead>
+            <tr>
+                <th nzAlign="center" nzWidth="60px">SR NO.</th>
+                @for (column of userActivityColumns; track column) {
+                <th [nzWidth]="column.width" [nzSortFn]="column.compare">{{ column.title }}</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let data of basicTable1.data; let i = index">
+                <td nzAlign="center">
+                    {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+                </td>
+                <td  nzEllipsis [title]="data.userId">
+                    {{ data.userId }}
+                </td>
+                <td >{{ data.userName }}</td>
+                <td nzEllipsis [title]="data.actionTaken">{{ data.actionTaken }}</td>
+                <td nzEllipsis [title]="data.actionPerformerId">{{ data.actionPerformerId }}</td>
+                <td >{{ data.actionOnDt | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+    </nz-table>
+    </nz-card>
+    

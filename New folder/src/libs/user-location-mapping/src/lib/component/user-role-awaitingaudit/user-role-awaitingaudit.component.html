@@ -1,0 +1,40 @@
+<nz-table   #basicTable nzVirtualScroll [nzScroll]="{ x: '1200px', y: '49vh' }" 
+        [nzBordered]="true" [nzData]="auditData" [nzShowPagination]="true" [nzPageSize]="10"
+        nzShowSizeChanger   [nzShowTotal]="rangeTemplate"
+        [nzPageSizeOptions]="[10, 25, 50, 100]"  >
+          <thead>
+            <tr>
+              <th nzWidth="60px" nzAlign="center">SR NO</th>
+              <!-- <th nzWidth="200px" >ACTION PERFORMER ROLE</th> -->
+              <th nzWidth="200px">ACTION PERFORMER NAME</th>
+              <th nzWidth="100px" >ROLE NAME</th>
+              <th nzWidth="100px" >BASE SOL ID</th>
+              <th nzWidth="200px" >BASE SOL LOCATION</th>
+              <th nzWidth="200px" >OTHER SOL LOCATION</th>
+              <th nzWidth="190px" >ACTION</th>
+            </tr>
+          </thead>
+          <tbody >
+              @for(data of basicTable.data;track data; let i = $index){
+                <tr >
+                  <td nzAlign="center" >
+                    {{
+                      (basicTable.nzPageIndex - 1) * basicTable.nzPageSize + i + 1
+                    }}
+                  </td>             
+                  <!-- <td>{{ data.userRole }}</td> -->
+                  <td>{{ data.userName }}</td>
+                  <td>{{ data.roleName }}</td>
+                  <td>{{ data.baseSolId }}</td>
+                  <td>{{ data.baseSolLocation }}</td>
+                  <td nzEllipsis [title]="data.otherSolLocation">{{ data.otherSolLocation }}</td>
+                  <td>{{ data.actionTaken }}</td>
+
+                </tr>
+              }
+            
+          </tbody>
+          <ng-template #rangeTemplate let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+          </ng-template>
+        </nz-table>

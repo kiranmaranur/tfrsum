@@ -1,0 +1,416 @@
+<ng-template #indicatorTemplate>
+  @switch (isTango) {
+    @case('starfruit'){
+      <span
+    nz-icon
+    nzType="SRWT_loader"
+    nzTheme="outline"
+    class="spin-global-icon"
+  ></span>
+    }
+    @case('coconut'){
+      <span
+    nz-icon
+    nzType="CUB_loader"
+    nzTheme="outline"
+    class="spin-global-icon"
+  ></span>
+    }
+    @case('strawberry'){
+      <span
+    nz-icon
+    nzType="SBM_loader"
+    nzTheme="outline"
+    class="spin-global-icon"
+  ></span>
+    }
+    @case('kiwi'){
+      <img class ='spin-global-icon' src="assets/img/KTK_loader.gif" alt="">
+    }
+    @default{
+      <span
+    nz-icon
+    nzType="KYZER_loader"
+    nzTheme="outline"
+    class="spin-global-icon"
+  ></span>
+    }
+  }
+  
+</ng-template>
+
+<nz-layout>
+  <nz-spin
+    class="spin-global"
+    [nzIndicator]="indicatorTemplate"
+    [nzSpinning]="(globalLoading$ | async) === false"
+  >
+    <nz-header>
+      <div nz-flex nzAlign="center" nzJustify="space-between" class="header">
+
+        <nz-space nzSize="middle" nzAlign="center">
+          
+          @switch (isTango) {
+            @case ('strawberry'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/SBM_logo.png"
+            alt="State bank of Mauritius"
+            class="image-header"
+          />
+            }
+            @case ('cherry'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/CSB_logo.png"
+            alt="Catholic Syrian Bank"
+            class="image-header"
+          />
+            }
+            @case ('tomato'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/TMB_logo.png"
+            alt="Catholic Syrian Bank"
+            class="image-header"
+          />
+            }
+             @case ('apple'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/DCB_logo.png"
+            alt="Catholic Syrian Bank"
+            class="image-header"
+          />
+            }
+            @case ('starfruit'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/Saraswat_logo.png"
+            alt="Saraswat Bank"
+            class="image-header"
+          />
+            }
+            @case ('coconut'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/CUB_logo.jpg"
+            alt="City Union Bank"
+            class="image-header"
+          />
+            }
+            @case ('guava'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/AU_logo.png"
+            alt="TradeKonnect"
+            class="image-header"
+          />
+            }
+            @case ('kiwi'){
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="34px"
+            src="assets/img/KTK_logo.png"
+            alt="Karnataka Bank"
+            class="image-header"
+          />
+            }
+            @default {
+              <img
+            *nzSpaceItem
+            width="auto"
+            height="30px"
+            src="assets/img/kyzer-logo.png"
+            alt="Kyzer"
+            class="image-header"
+          />
+            }
+            
+            
+          }
+          <!-- <img
+            *nzSpaceItem
+            width="auto"
+            height="30px"
+            src="assets/img/kyzer-logo.png"
+            alt="Kyzer"
+            class="image-header"
+          /> -->
+          
+        </nz-space>
+          @for (item of userInfo$ | async; track $index) {
+          <nz-space nzAlign="center">
+            @if (lastLoginTimeAndDate) {
+            <div *nzSpaceItem class="mb-mr">
+              <span nz-typography class="last-login-text">
+                <code>Last login : {{ lastLoginTimeAndDate }}</code>
+              </span>
+            </div>
+            }
+            <div *nzSpaceItem>
+              @if(rolesList.length > 1){
+              <div
+                nz-flex
+                nzAlign="center"
+                nz-tooltip
+                nzTooltipPlacement="bottom"
+                nz-dropdown
+                [nzDropdownMenu]="menu"
+                nzTrigger="click"
+                nzPlacement="bottomRight"
+                class="btn-switchroles"
+              >
+                <div
+                  nz-flex
+                  nzVertical
+                  nzAlign="flex-end"
+                  nzJustify="space-between" class="mr-1">
+                  <strong>{{ item.userName }}-{{ item.empId }}</strong>
+                  <span>{{ userRole$ | async }}</span>
+                </div>
+                <div class="usericon">
+                  <span nz-icon nzType="user" nzTheme="outline"></span>
+                </div>
+              </div>
+              }@else{
+              <div
+                nz-flex
+                nzAlign="center"
+                nz-tooltip
+                nzTooltipPlacement="bottom"
+                nz-dropdown
+                nzPlacement="bottomRight"
+                class="btn-switchroles"
+              >
+                <div
+                  nz-flex
+                  nzVertical
+                  nzAlign="flex-end"
+                  nzJustify="space-between" class="mr-1">
+                  <strong>{{ item.userName }}-{{ item.empId }}</strong>
+                  <span>{{ userRole$ | async }}</span>
+                </div>
+                <div class="usericon">
+                  <span nz-icon nzType="user" nzTheme="outline"></span>
+                </div>
+              </div>
+              }
+            </div>
+            <span nz-typography nzDisabled *nzSpaceItem>|</span>
+            <button
+              *nzSpaceItem
+              nz-tooltip
+              nzTooltipTitle="Settings"
+              nz-button
+              nzType="link"
+              type="button"
+              nzTrigger="click"
+              nz-dropdown
+              [nzDropdownMenu]="menuSetting"
+              class="header-link"
+            >
+              <nz-icon nzTheme="outline" nzType="settings" />
+            </button>
+
+            <button
+              *nzSpaceItem
+              nz-tooltip
+              nzTooltipTitle="Logout"
+              nz-button
+              nzType="link"
+              (click)="logout($event)"
+              type="button"
+              class="header-link"
+            >
+              <nz-icon nzTheme="outline" nzType="swfx_logout" />
+            </button>
+          </nz-space>
+          }
+      </div>
+      <div nz-flex nzVertical class="h-full">
+        <ul nz-menu nzMode="horizontal">
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['/users']">
+              <!-- <span nz-icon nzType="icon_user" nzTheme="outline"></span> -->
+              Users
+            </a>
+          </li>
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['/roles']">
+              Roles
+            </a>
+          </li>
+          @if(isTango !== 'apple'){
+            <li nz-submenu nzMatchRouter nzTitle="Configuration">
+            <ul>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/config/appConfig']">
+                  App Config
+                </a>
+              </li>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/config/appMFAConfig']">
+                  App MFA Config
+                </a>
+              </li>
+            </ul>
+          </li>
+          }
+          
+          <li nz-submenu nzMatchRouter nzTitle="User Audit Trail">
+            <ul>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/user-status']">
+                  User Status
+                </a>
+              </li>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/user-activities']">
+                  User Activity
+                </a>
+              </li>
+              <!-- <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/user-role-location-audit']">
+                  User Role Location Audit
+                </a>
+              </li> -->
+            </ul>
+            
+          </li>
+          <!-- <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['/user-report']">
+              Report
+            </a>
+          </li> -->
+          <li nz-submenu  nzMatchRouter nzTitle="Report">
+            <ul>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/user-report/user-report']">
+                  User Report
+                </a>
+              </li>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/user-report/user-wise-solid-report']">
+                  Users SOL ID Report
+                </a>
+              </li>
+            </ul>
+          </li>
+          @if(isTango !== 'apple'){
+            <li nz-submenu  nzMatchRouter nzTitle="Masters">
+            <ul>
+              <li nz-menu-item nzMatchRouter>
+                <a [routerLink]="['/department-master']">
+                  Department Master
+                </a>
+              </li>
+            </ul>
+          </li>
+          }
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['/user-location-mapping']">
+              User-Role-Location-Mapping 
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nz-header>
+    
+    <nz-content class="kz-content">
+      <router-outlet></router-outlet>
+    </nz-content>
+
+    <nz-footer>
+      <div nz-flex nzAlign="center" nzJustify="space-between">
+        <nz-space nzSize="middle" nzAlign="center">
+          <!-- <img
+            *nzSpaceItem
+            width="auto"
+            height="18px"
+            alt="User Management"
+            class="image-header"
+          /> -->
+          <span *nzSpaceItem class="text-sm font-bold">User Management</span>
+          <span *nzSpaceItem class="text-sm font-bold">|</span>
+          <span *nzSpaceItem class="text-sm font-bold"
+            >Version: {{ appVersion }}</span
+          >
+        </nz-space>
+        <nz-space nzAlign="center">
+          <span class="text-xs" *nzSpaceItem>
+            &copy; Copyright {{ current_year }}, Kyzer Software (I) Pvt. Ltd.
+          </span>
+        </nz-space>
+      </div>
+    </nz-footer>
+  </nz-spin>
+</nz-layout>
+
+<nz-dropdown-menu
+  #menuSetting="nzDropdownMenu"
+  style="margin-right: 4px; height: 30px"
+>
+  <ul nz-menu>
+    <li nz-menu-item (click)="showProfile($event)" aria-hidden="true">
+      <span nz-icon nzType="user" nzTheme="outline" class="mr-2"> </span> My
+      Profile
+    </li>
+    @if(loginConfig.isUmOnLdap !== 'Y'){
+      <li nz-menu-item (click)="resetPassword($event)" aria-hidden="true">
+      <span nz-icon nzType="unlock" nzTheme="outline" class="mr-2"> </span>
+      Change Password
+    </li>
+    }
+    
+  </ul>
+</nz-dropdown-menu>
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <div class="menu-roles">
+    <ul nz-menu>
+      @for(role of rolesList; track role; let sr=$index){ @if(role !== (
+      userRole$ | async )){
+      <li
+        nz-menu-item
+        (click)="changeCurrentRole($event, role)"
+        aria-hidden="true"
+      >
+        {{ role }}
+      </li>
+      } }
+    </ul>
+  </div>
+</nz-dropdown-menu>
+
+<ng-template #idleModal>
+  <div nz-row>
+    <div nz-col nzFlex="100px">
+      <nz-progress
+        [nzPercent]="progressPercent"
+        [nzStatus]="'active'"
+        [nzType]="'circle'"
+        [nzWidth]="65"
+        [nzFormat]="formatCountdown"
+      ></nz-progress>
+    </div>
+    <div nz-col nzFlex="auto">
+      <p>Your session is about to expire in {{ countdown }} seconds.</p>
+      <p>Do you want to stay signed in?</p>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,682 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+@if(!isShowBulkTable){
+<nz-page-header class="users-ant-page-header">
+  <nz-page-header-title>
+    <span nz-icon nzType="" nzTheme="fill"></span> Users
+  </nz-page-header-title>
+  <nz-page-header-extra>
+    <nz-space>
+      @if(userForm.get('typeOfUser')?.value == 'all' || userForm.get('typeOfUser')?.value == 'active'){
+      <nz-form-item *nzSpaceItem>
+        <nz-form-control>
+          <button *ngIf="userloginData.isBulkUploadEnabled === 'Y'" (click)="ShowBulkTable()" nz-button
+            nzType="primary">
+            Bulk User Upload
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item *nzSpaceItem>
+        <nz-form-control>
+          <button (click)="OpenEditModal()" nz-button nzType="primary">
+            <span nz-icon nzType="plus" nzTheme="outline"></span>
+            Create User
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+      }
+
+      @if(userForm.get('typeOfUser')?.value == 'pending' &&
+      userloginData?.isBulkAuthEnabled === 'Y'){
+      <nz-form-item *nzSpaceItem>
+        <nz-form-control>
+          <button (click)="actionAfterComment('Approved')" nz-button nzType="primary">
+            Bulk Approve
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+      }
+      @if(userForm.get('typeOfUser')?.value == 'pending' &&
+      userloginData?.isBulkAuthEnabled === 'Y'){
+      <nz-form-item *nzSpaceItem>
+        <nz-form-control>
+          <button (click)="actionAfterComment('Rejected')" nz-button nzType="primary">
+            Bulk Reject
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+      }
+    </nz-space>
+  </nz-page-header-extra>
+</nz-page-header>
+}
+
+<form nz-form [formGroup]="userForm">
+  <div nz-row [nzGutter]="16" nzAlign="middle" *ngIf="!isShowBulkTable" class="table-top-filter-box h40">
+    <!-- Filter Select + Buttons -->
+    <div nz-col nzFlex="0 1 70%" *ngIf="!isShowBulkTable">
+      <nz-form-item>
+        <nz-form-control>
+          <div nz-row nzGutter="8" nzAlign="middle">
+            <div nz-col nzFlex="0 1 23%">
+              <nz-select formControlName="typeOfUser" nzAllowClear="false" nzPlaceHolder="Choose">
+                <nz-option nz-selected nzValue="active" nzLabel="Active Users"></nz-option>
+                <nz-option nzValue="all" nzLabel="All Users"></nz-option>
+                <nz-option nzValue="pending" nzLabel="Awaiting Checker Approval"></nz-option>
+                <nz-option nzValue="audit" nzLabel="Complete Audit Trail"></nz-option>
+              </nz-select>
+            </div>
+            <div nz-col *ngIf="
+                userForm.get('typeOfUser')?.value != 'audit' &&
+                userForm.get('typeOfUser')?.value != 'pending'
+              ">
+              <button nz-button (click)="GetPendingCheckerApproval()" nzType="primary"
+                nzTooltipTitle="Awaiting For Checker Approval" nz-tooltip>
+                {{ pendingCheckerApprovalCount$ | async }}
+              </button>
+            </div>
+            <div nz-col *ngIf="userForm.get('typeOfUser')?.value != 'audit'">
+              <button (click)="filterdUsers()" nz-button nzType="default" nzTooltipTitle="Refresh" nz-tooltip>
+                <nz-icon nzType="sync" nzTheme="outline"></nz-icon>
+              </button>
+            </div>
+            <!-- <div nz-col *ngIf="userForm.get('typeOfUser')?.value != 'audit'">
+              <button
+                (click)="DownloadCSV()"
+                nz-button
+                nzType="link"
+                title="Download CSV"
+              >
+                <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+              </button>
+            </div> -->
+            <div nz-col *ngIf="userForm.get('typeOfUser')?.value == 'audit'">
+              <nz-form-label>Date Range</nz-form-label>
+              <nz-range-picker nzFormat="dd-MM-yyyy" [nzPlaceHolder]="['From Date', ' To Date']"
+                formControlName="dateRange" [nzDisabledDate]="disabledDate">
+              </nz-range-picker>
+            </div>
+            <div nz-col *ngIf="userForm.get('typeOfUser')?.value == 'audit'">
+              <button [disabled]="
+                  userForm.get('dateRange')?.value[0] == '' ||
+                  userForm.get('dateRange')?.value[0] == null ||
+                  userForm.get('dateRange')?.value[1] == '' ||
+                  userForm.get('dateRange')?.value[1] == null
+                " (click)="GetAuditData()" nz-button nzType="primary">
+                Go
+              </button>
+            </div>
+            <!-- <div
+              nz-col
+              *ngIf="
+                userForm.get('typeOfUser')?.value == 'pending' &&
+                userloginData?.isBulkAuthEnabled === 'Y'
+              "
+            >
+              <button
+                (click)="PendingCheckerApproveAllOrRejectAll('Approved')"
+                [disabled]="
+                  isRemarkDisabled() ||
+                  userForm.get('checkerRemarks')?.value == '' ||
+                  userForm.get('checkerRemarks')?.value.length < 5
+                "
+                nz-button
+                nzType="primary"
+              >
+                Approve All
+              </button>
+            </div>
+            <div
+              nz-col
+              *ngIf="
+                userForm.get('typeOfUser')?.value == 'pending' &&
+                userloginData?.isBulkAuthEnabled === 'Y'
+              "
+            >
+              <button
+                (click)="PendingCheckerApproveAllOrRejectAll('Rejected')"
+                [disabled]="
+                  isRemarkDisabled() ||
+                  userForm.get('checkerRemarks')?.value == '' ||
+                  userForm.get('checkerRemarks')?.value.length < 5
+                "
+                nz-button
+                nzType="primary"
+              >
+                Reject All
+              </button>
+            </div>
+            <div
+              nz-col
+              nzFlex="0 1 25%"
+              *ngIf="
+                userForm.get('typeOfUser')?.value == 'pending' &&
+                userloginData?.isBulkAuthEnabled === 'Y'
+              "
+            >
+              <nz-form-item class="mb-0">
+                <nz-form-label [nzSm]="8" nzRequired>Remark</nz-form-label>
+                <nz-form-control [nzSm]="20">
+                  <input
+                    type="text"
+                    nz-input
+                    formControlName="checkerRemarks"
+                    minlength="5"
+                    maxlength="50"
+                    placeholder="Minimum 5 and maximum 50 characters allowed"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div> -->
+            <div nz-col nzFlex="0 1 11%">
+              <nz-select formControlName="typeOfFilterUser" nzAllowClear="false" nzPlaceHolder="Choose">
+                <nz-option nz-selected nzValue="allusers" nzLabel="All"></nz-option>
+                <nz-option nzValue="blocked" nzLabel="Blocked"></nz-option>
+                <nz-option nzValue="locked" nzLabel="Locked"></nz-option>
+                <nz-option nzValue="disabled" nzLabel="Disabled"></nz-option>
+              </nz-select>
+            </div>
+            @if(userForm.get('typeOfUser')?.value ==='all' || userForm.get('typeOfUser')?.value ==='active' ){
+            <div nz-col>
+              <button [disabled]="
+                  setOfCheckedId.size < 2
+                " (click)="UnLockMultipleUsers()" nz-button nzType="default" nzTooltipTitle="Unlock Multiple Users"
+                nz-tooltip>
+                <nz-icon nzType="unlock" nzTheme="outline"></nz-icon>
+              </button>
+            </div>
+            <div nz-col>
+              <button [disabled]="
+                  setOfCheckedId.size < 2
+                " (click)="BlockMultipleUsers()" nz-button nzType="default" nzTooltipTitle="Block Multiple Users"
+                nz-tooltip>
+                <nz-icon nzType="stop" nzTheme="outline" style="color: red"></nz-icon>
+              </button>
+            </div>
+            <div nz-col>
+              <button [disabled]="
+                  setOfCheckedId.size < 2
+                " (click)="UnBlockMultipleUsers()" nz-button nzType="default" nzTooltipTitle="Unblock Multiple Users"
+                nz-tooltip>
+                <nz-icon nzType="stop" nzTheme="outline" style="color: green"></nz-icon>
+              </button>
+            </div>
+            }
+
+
+            <!-- <div
+              nz-col
+              nzFlex="0 1 25%"
+              *ngIf="
+                userForm.get('typeOfUser')?.value == 'pending' &&
+                userloginData?.isBulkAuthEnabled === 'Y'
+              "
+            >
+              <nz-form-item class="mb-0">
+                <nz-form-label [nzSm]="8" nzRequired>Remark</nz-form-label>
+                <nz-form-control [nzSm]="20">
+                  <input
+                    type="text"
+                    nz-input
+                    formControlName="checkerRemarks"
+                    minlength="5"
+                    maxlength="50"
+                    placeholder="Minimum 5 and maximum 50 characters allowed"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div> -->
+            <!-- <div nz-col>
+              <input
+                nz-input
+                placeholder="Search"
+                formControlName="searchText"
+              />
+            </div>
+            <div nz-col>
+              <button
+                *ngIf="userloginData.isBulkUploadEnabled === 'Y'"
+                (click)="ShowBulkTable()"
+                nz-button
+                nzType="primary"
+              >
+                Bulk User Upload
+              </button>
+            </div>
+            <div nz-col>
+              <button (click)="OpenEditModal()" nz-button nzType="primary">
+                Create User
+              </button>
+            </div>
+            <div nz-col *ngIf="userForm.get('typeOfUser')?.value == 'audit'">
+              <button
+                (click)="DownloadCSV()"
+                nz-button
+                nzType="default"
+                title="Download"
+              >
+                <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+              </button>
+            </div> -->
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div nz-col nzFlex="0 1 30%" nz-flex nzJustify="flex-end">
+      <nz-space>
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <input nz-input placeholder="Search" formControlName="searchText"
+              (keydown.enter)="$event.preventDefault()" />
+          </nz-form-control>
+        </nz-form-item>
+
+        @if(userForm.get('typeOfUser')?.value == 'audit'){
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <button (click)="DownloadCSV()" nz-button nzType="primary" nzTooltipTitle="Download"
+              nzTooltipPlacement="bottom" nz-tooltip>
+              <span nz-icon nzType="download" nzTheme="outline"></span>
+            </button>
+          </nz-form-control>
+        </nz-form-item>
+        } @if(userForm.get('typeOfUser')?.value != 'audit'){
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <button (click)="DownloadCSV()" nz-button nzType="primary" nzTooltipTitle="Download"
+              nzTooltipPlacement="bottom" nz-tooltip>
+              <span nz-icon nzType="download" nzTheme="outline"></span>
+            </button>
+          </nz-form-control>
+        </nz-form-item>
+        }
+
+        <!-- <nz-form-item *nzSpaceItem >
+          <nz-form-control *ngIf="userForm.get('typeOfUser')?.value != 'audit'">
+            <button
+                (click)="DownloadCSV()"
+                nz-button
+                nzType="default"
+                nzTooltipTitle="Download CSV" nzTooltipPlacement="bottom" nz-tooltip
+              >
+                <span nz-icon nzType="download" nzTheme="outline"></span>
+              </button>
+          </nz-form-control>
+        </nz-form-item> -->
+      </nz-space>
+    </div>
+  </div>
+
+  <div nz-row class="ml-1 m-t-10 mx-h-40" *ngIf="isShowBulkTable">
+    <div nz-col nzFlex="0 1 50%">
+      <nz-form-item>
+        <nz-form-control>
+          <button nz-button nzType="primary" (click)="HideBulkTable()">
+            <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+            Back
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nz-flex nzFlex="0 1 50%" nzJustify="flex-end">
+      <nz-space>
+
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <input type="file" #fileInput (change)="onFileSelected($event, fileInput)" style="display: none"
+              accept=".xlsx,.xls" />
+            <button nz-button nzType="primary" (click)="fileInput.click()" nz-tooltip="Upload User Master Excel">
+              <span nz-icon nzType="upload" nzTheme="outline"></span>
+
+            </button>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item *nzSpaceItem>
+          <nz-form-control>
+            <button nz-tooltip (click)="DownloadUserMasterExcelTemplate()" nz-button nzType="primary"
+              nzTooltipTitle="Download User Master Excel Template" nzTooltipPlacement="bottom">
+              <span nz-icon nzType="download" nzTheme="outline"></span>
+
+            </button>
+          </nz-form-control>
+        </nz-form-item>
+      </nz-space>
+    </div>
+  </div>
+</form>
+
+<lib-users-table #userTableComponent (editUserData)="OpenEditModal($event)" (callAllActiveUser)="GetActiveUsers($event)"
+  (blockUnBlockButtonEnabledORNot)="BlockUnBlockEnabledOrNot($event)" [bulkUserData]="bulkUserData"
+  [isShowBulkTable]="isShowBulkTable" [usersList]="usersList" [selected]="userForm.get('typeOfUser')?.value"
+  [loggedInUserId]="currentLoggedInUserId" (selectedItemsChange)="onCheckedIdsChange($event)"
+  [checked]="checked"></lib-users-table>
+
+
+<nz-modal [nzCentered]="true" [nzWidth]="'750px'" [nzFooter]="modalFooterTpl" [nzMaskClosable]="false" [nzMask]="true"
+  [nzKeyboard]="false" [(nzVisible)]="isShowCreateUserModal" (nzOnCancel)="ShowModalOrNotWhenClose()"
+  [nzTitle]="!isEditModeOpenForCreateUser ? 'Create New User' : 'Edit User'" [nzMaskClosable]="'false'">
+  <ng-container *nzModalContent>
+    <form [formGroup]="createUserForm" nz-form [nzLayout]="'vertical'" autocomplete="off">
+      <nz-row [nzGutter]="16">
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label [nzRequired]="true">User Name</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter User Name">
+              <input [ngClass]="{ highlight: highlightFields['userName'] }" libAlphanumericOnly nz-input
+                autocomplete="off" formControlName="userName" placeholder="User Name" autofocus />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label [nzRequired]="true">{{ isTango === 'apple' ? 'Domain ID' : 'Employee ID' }}</nz-form-label>
+            <nz-form-control nzErrorTip="{{ isTango === 'apple' ? 'Please Enter Domain ID' : 'Please Enter Employee ID'}}">
+              <input [ngClass]="{ highlight: highlightFields['empId'] }" nz-input libAlphanumeric
+                formControlName="empId" placeholder="{{ isTango === 'apple' ? 'Domain ID' : 'Employee ID'}}" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label [nzRequired]="isEditModeOpenForCreateUser ? false : true" nzRequired>
+              <nz-space>
+                <span *nzSpaceItem>
+                  {{
+                  isEditModeOpenForCreateUser
+                  ? 'Reset Password'
+                  : 'Initial Password'
+                  }}
+                </span>
+                @if(newPasswordControl.dirty){
+                <span [ngStyle]="{
+                    color: isAllValid() ? 'green' : '#ff4d4f'
+                  }" *nzSpaceItem>
+                  <nz-icon nzType="info-circle" nzTheme="outline" nz-tooltip nzTooltipPlacement="right"
+                    nzTooltipColor="#fff" [nz-tooltip]="tooltip" />
+                </span>
+
+                }
+              </nz-space>
+            </nz-form-label>
+            <nz-form-control [ngClass]="{ highlight: highlightFields['password'] }" [nzErrorTip]="passwordErrorTpl">
+              <nz-input-group [nzSuffix]="passwordIcon">
+                <input type="password" style="display: none" autocomplete="new-password" />
+                <input (keydown)="preventAllSpaces($event)" nz-input [type]="passwordVisible ? 'text' : 'password'"
+                  formControlName="password" autocomplete="off" [placeholder]="
+                    isEditModeOpenForCreateUser
+                      ? 'Reset Password'
+                      : 'Initial Password'
+                  " />
+              </nz-input-group>
+              <ng-template #passwordIcon>
+                <i nz-icon [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+                  (click)="passwordVisible = !passwordVisible" style="cursor: pointer"></i>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+
+      <nz-row [nzGutter]="16">
+
+        <nz-col [nzSpan]="8">
+          <nz-form-item class="input-with-checkbox">
+            <nz-form-control nzRequired [nzErrorTip]="emailId">
+              <nz-space>
+                <nz-form-label *nzSpaceItem
+                  [nzRequired]="userloginData.isEmailMandatory === 'Y' ? true : false">Email ID</nz-form-label>
+                <nz-switch nzSize="small" *nzSpaceItem formControlName="checkEmail"></nz-switch>
+              </nz-space>
+              <input nz-input (input)="emailInput($event)" [ngClass]="{ highlight: highlightFields['emailId'] }"
+                formControlName="emailId" placeholder="Email ID"
+                [disabled]="!createUserForm.get('checkEmail')?.value" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+
+        <nz-col [nzSpan]="8">
+          <nz-form-item class="input-with-checkbox">
+            <nz-form-control nzRequired nzErrorTip="Please Enter Mobile Number">
+              <nz-space>
+                <nz-form-label *nzSpaceItem
+                  [nzRequired]="userloginData.isMobileNoMandatory === 'Y' ? true : false">Mobile Number</nz-form-label>
+                <nz-switch nzSize="small" *nzSpaceItem formControlName="checkMobNo"></nz-switch>
+              </nz-space>
+              <input [ngClass]="{ highlight: highlightFields['mobileNo'] }" nz-input [inputMask]="mobileNumberMask"
+                formControlName="mobileNo" placeholder="Mobile Number" (keypress)="allowOnlyNumbers($event)" minlength="10"
+                maxlength="10" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label
+              [nzRequired]="userloginData.isDeptMandatory === 'Y' ? true : false">Department</nz-form-label>
+            <nz-form-control nzErrorTip="Please Select Department">
+              <nz-select [ngClass]="{ highlight: highlightFields['deptName'] }" formControlName="deptName"
+                nzPlaceHolder="Please Select Department">
+                <nz-option *ngFor="let dept of departmentData" [nzLabel]="dept.deptName"
+                  [nzValue]="dept.deptName"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+
+      <nz-row [nzGutter]="16" *ngIf="isEditModeOpenForCreateUser">
+        <nz-col [nzSpan]="8">
+          <nz-form-item *ngIf="isEditModeOpenForCreateUser">
+            <nz-form-label>Roles</nz-form-label>
+            <nz-form-control>
+              <nz-select class="dropdownheight" [ngClass]="{ highlight: highlightFields['selectedRoles'] }"
+                formControlName="selectedRoles" nzMode="multiple" nzPlaceHolder="Select Roles"
+                [nzDropdownMatchSelectWidth]="false" [nzMaxTagCount]="3" [nzMaxTagPlaceholder]="tagPlaceHolder">
+                <nz-option [nzLabel]="selectAllLabel" [nzValue]="'ALL'" [nzDisabled]="isUamSelected" />
+                <nz-option *ngFor="let role of roleList" [nzLabel]="role.roleName" [nzValue]="role.roleId"
+                  [nzDisabled]="disabledRoleIds.has(role.roleId)">
+                </nz-option>
+              </nz-select>
+
+              <ng-template #tagPlaceHolder let-selectedList>
+                +{{ selectedList.length }}
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        @if(this.userloginData.isRoleBasedAccess !== 'Y'){
+        <nz-col [nzSpan]="3.5">
+          <nz-form-item>
+            <nz-form-control class="m-t-18">
+              <nz-space>
+                <nz-form-label *nzSpaceItem>Super Admin</nz-form-label>
+                <nz-switch *nzSpaceItem nzSize="small" [ngClass]="{ highlight: highlightFields['isSuperAdmin'] }"
+                  formControlName="isSuperAdmin"></nz-switch>
+              </nz-space>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        }
+        <nz-col [nzSpan]="4.5">
+          <nz-form-item>
+            <nz-form-control class="m-t-18">
+              <nz-space>
+                <nz-form-label *nzSpaceItem>Blocked</nz-form-label>
+                <nz-switch *nzSpaceItem nzSize="small" [ngClass]="{ highlight: highlightFields['isBlocked'] }"
+                  formControlName="isBlocked"></nz-switch>
+              </nz-space>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+
+        <nz-col [nzSpan]="3.5">
+          <nz-form-item>
+            <nz-form-control class="m-t-18">
+              <nz-space>
+                <nz-form-label *nzSpaceItem>Disable</nz-form-label>
+                <nz-switch *nzSpaceItem nzSize="small" [ngClass]="{ highlight: highlightFields['isDisabled'] }"
+                  formControlName="isDisabled"></nz-switch>
+              </nz-space>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        @if(createUserForm.get('isLocked')?.value == true){
+        <nz-col [nzSpan]="3.5">
+          <nz-form-item>
+            <nz-form-control class="m-t-18">
+              <nz-space>
+                <nz-form-label *nzSpaceItem>Locked</nz-form-label>
+                <nz-switch *nzSpaceItem nzSize="small" [ngClass]="{ highlight: highlightFields['isLocked'] }"
+                  formControlName="isLocked"></nz-switch>
+              </nz-space>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        }
+
+      </nz-row>
+
+      <nz-row *ngIf="isEditModeOpenCheckerForm" [nzGutter]="16">
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Action</nz-form-label>
+            <nz-form-control>
+              <input type="textbox" nz-input formControlName="makerAction"
+                [ngClass]="{ highlight: highlightFields['makerAction'] }" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Details</nz-form-label>
+            <nz-form-control>
+              <input type="textbox" nz-input formControlName="makerDetails"
+                [ngClass]="{ highlight: highlightFields['makerDetails'] }" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Date & Time</nz-form-label>
+            <nz-form-control>
+              <input type="textbox" nz-input formControlName="makerDateTime"
+                [ngClass]="{ highlight: highlightFields['makerDateTime'] }" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+
+      
+      <ng-template #passwordErrorTpl>
+        @if (newPasswordControl.errors?.['required']) {
+        <span>Please Enter Password</span>
+        } @else if (newPasswordControl.dirty && !isAllValid()) {
+        <span>Please Enter Valid Password</span>
+        }
+      </ng-template>
+      <ng-template #tooltip>
+        @if (newPasswordControl.dirty) {
+        <span [ngStyle]="{ color: isMinLengthValid() ? 'green' : '#ff4d4f' }">
+          1: Password should have at least 8 characters.
+        </span>
+        <br />
+        <span [ngStyle]="{ color: isUppercaseValid() ? 'green' : '#ff4d4f' }">
+          2: Password should have at least 1 uppercase character.
+        </span>
+        <br />
+        <span [ngStyle]="{ color: isLowercaseValid() ? 'green' : '#ff4d4f' }">
+          3: Password should have at least 1 lowercase character.
+        </span>
+        <br />
+        <span [ngStyle]="{ color: isNumericValid() ? 'green' : '#ff4d4f' }">
+          4: Password should have at least 1 numeric character.
+        </span>
+        <br />
+        <span [ngStyle]="{ color: isSpecialCharValid() ? 'green' : '#ff4d4f' }">
+          5: Password should contain special characters from !#$&.
+        </span>
+
+        }
+      </ng-template>
+     </form>
+
+    @if(isEditModeOpenForCreateUser && userMfaTwoFactorList.length > 0) {
+      <nz-table #twoFactTable nzBordered [nzData]="userMfaTwoFactorList" nzShowPagination="false"
+        nzFrontPagination="false" [nzScroll]="{y: '300px'}">
+        <thead>
+          <tr>
+            <th>App Name</th>
+            <th>2FA</th>
+            <th>Email</th>
+            <th>SMS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (data of twoFactTable.data; track data; let i= $index) {
+          <tr>
+            <td>{{ data.appName==='TFRS' ? 'USER MANAGEMENT' : data.appName }}</td>
+            <td>
+              <label nz-checkbox [ngModel]="data.isTwoFactorEnabled === 1 || data.isTwoFactorEnabled === 2"
+                (ngModelChange)="onTwoFactorChange(data, $event)" [nzDisabled]="userForm.get('typeOfUser')?.value === 'pending' ||
+                  (data.isOverride === false && (originalUserMfaTwoFactorList[i].isTwoFactorEnabled === 1 || originalUserMfaTwoFactorList[i].isTwoFactorEnabled === 2 || originalUserMfaTwoFactorList[i].isTwoFactorEnabled === 0)) ||
+                  createUserForm.get('isDisabled')?.value === true"
+                [ngClass]="{ highlight: data.highLightList['isTwoFactorEnabled'] }"></label>
+            </td>
+            <td>
+              <label nz-checkbox [ngModel]="data.isEmail === 1 || data.isEmail === 2"
+                (ngModelChange)="onSmsEmailChange(data, 'email', $event)" [nzDisabled]="userForm.get('typeOfUser')?.value === 'pending' ||
+                  data.isTwoFactorEnabled === 0 || this.createUserForm.get('emailId')?.value==='' || this.createUserForm.get('emailId')?.value===null ||
+                  (data.isOverride === false && (originalUserMfaTwoFactorList[i].isEmail === 1 || originalUserMfaTwoFactorList[i].isEmail === 2)) ||
+                  createUserForm.get('isDisabled')?.value === true ||
+                  data.disableSmsEmail" [ngClass]="{ highlight: data.highLightList['isEmail'] }"></label>
+            </td>
+            <td>
+              <label nz-checkbox [ngModel]="data.isSms === 1 || data.isSms === 2"
+                (ngModelChange)="onSmsEmailChange(data, 'sms', $event)" [nzDisabled]="userForm.get('typeOfUser')?.value === 'pending' ||
+                  data.isTwoFactorEnabled === 0 || this.createUserForm.get('mobileNo')?.value==='' || this.createUserForm.get('mobileNo')?.value===null ||
+                  (data.isOverride === false && (originalUserMfaTwoFactorList[i].isSms === 1 || originalUserMfaTwoFactorList[i].isSms === 2)) ||
+                  createUserForm.get('isDisabled')?.value === true ||
+                  data.disableSmsEmail" [ngClass]="{ highlight: data.highLightList['isSms'] }"></label>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+
+    <nz-row *ngIf="isEditModeOpenCheckerForm" [nzGutter]="16" [formGroup] = 'createUserForm'>
+        <nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label [nzRequired]="true">Checker Action</nz-form-label>
+            <nz-form-control nzErrorTip="Please Select Checker Action">
+              <nz-select formControlName="checkerAction" nzPlaceHolder="Select Checker Action" nzAllowClear="true">
+                <nz-option nzValue="Approved" nzLabel="Approved"></nz-option>
+                <nz-option nzValue="Rejected" nzLabel="Rejected"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="8" [nzOffset]="8">
+          <nz-form-item>
+            <nz-form-label [nzRequired]="true">Checker Remarks</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter Remarks">
+              <input type="textbox" placeholder="Minimum 5 Characters" minlength="5" nz-input
+                formControlName="checkerRemarks" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+   
+  </ng-container>
+  <ng-template #modalFooterTpl>
+    <button nz-button nzType="primary" type="button" (click)="CreateUser()">
+      {{ isEditModeOpenForCreateUser ? 'Update' : 'Create' }}
+    </button>
+  </ng-template>
+  <ng-template #emailId let-control>
+    @if (control.errors?.['invalidEmails']) {
+    Please Enter Valid Email ID
+    }@else {
+    Please Enter Email ID
+    }
+  </ng-template>
+</nz-modal>

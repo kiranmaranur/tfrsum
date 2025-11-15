@@ -1,0 +1,193 @@
+<nz-page-header>
+    <nz-page-header-title
+      > User Role Location
+      Mapping
+    </nz-page-header-title>
+    <nz-page-header-extra>
+      @if( frmUserMapping.get('filterStatus')?.value === 'pending'){
+        <nz-space>
+          <button *nzSpaceItem nz-button nzType="primary" (click)="actionAfterComment('Approved')">
+            Bulk Approve
+          </button>
+          <button *nzSpaceItem nz-button nzType="primary" (click)="actionAfterComment('Rejected')">
+            Bulk Reject
+          </button>
+        </nz-space>
+            
+          }
+      @if ((mappingDataList.length > 0) && frmUserMapping.get('filterStatus')?.value === 'all') {
+        <nz-space>
+          <button *nzSpaceItem nz-button nzType="default" (click)="cancel()">
+            Cancel
+          </button>
+          <button
+            nz-button
+            *nzSpaceItem
+            nzType="primary"
+            
+            (click)="saveList()"
+          >
+            Save
+          </button>
+          @if(frmUserMapping.get('filterStatus')?.value === 'all'){
+          <button *nzSpaceItem nz-button nzType="default" class="audit-btn" (click)="onGo()" [disabled]="isAuditDisabled">
+          <span nz-icon nzType="menu-fold" nzTheme="outline"></span>
+            Audit Trail
+          </button>
+        }
+        </nz-space>
+      }
+    </nz-page-header-extra>
+  </nz-page-header>
+  
+  <div nz-row nzGutter="16" nzAlign="bottom" class="h58">
+     @if (showSelect) {
+    <div nz-col nzFlex="0 1 16%">
+     <form nz-form [formGroup]="frmUserMapping" nzLayout="vertical" class="h4">
+      <nz-form-item>
+          <nz-form-control>
+            <nz-form-label nzFor="select">Select</nz-form-label>
+            <nz-select [nzDropdownMatchSelectWidth]="false" nzPlaceHolder="Select" formControlName="filterStatus">
+              <nz-option nzValue="all" nzLabel="All"></nz-option>
+              <nz-option nzValue="pending" nzLabel="Awaiting Checker Approval"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item> 
+        </form>
+    </div>
+    <div nz-col *ngIf="frmUserMapping.get('filterStatus')?.value !== 'pending'">
+      <nz-form-item>
+        <nz-form-control>
+            <button
+                nz-button
+                (click)="loadPendingCheckerApproval()"
+                nzType="primary"
+                nzTooltipTitle="Awaiting For Checker Approval"
+                nzTooltipPlacement="bottom"
+                nz-tooltip
+              >
+                {{ pendingCheckerApprovalCount$ | async }}
+              </button>
+        </nz-form-control>
+      </nz-form-item>
+              
+            </div>
+  }
+    <div nz-col nzFlex="0 1 20%">
+      <form
+        nz-form
+        [formGroup]="frmUserMapping"
+        (ngSubmit)="searchForm()"
+        nzLayout="vertical"
+        class="h4"
+      >                                            
+        <nz-form-item>
+          <nz-form-label nzFor="userId">{{isTango === 'apple' ? 'Domain ID' : 'User ID'}}</nz-form-label>
+          <nz-form-control 
+             nz-tooltip
+                  [nzTooltipTrigger]="
+                  frmUserMapping.get('empID')?.invalid && 
+                  (frmUserMapping.get('empID')?.dirty || frmUserMapping.get('empID')?.touched)
+                      ? 'hover'
+                      : null
+                  "
+                  [nzValidateStatus]="
+                  frmUserMapping.get('empID')?.invalid && 
+                  (frmUserMapping.get('empID')?.dirty || frmUserMapping.get('empID')?.touched)
+                      ? 'error'
+                      : ''
+                  "
+                  [nzTooltipTitle]="
+                  frmUserMapping.get('empID')?.invalid && 
+                  (frmUserMapping.get('empID')?.dirty || frmUserMapping.get('empID')?.touched)
+                      ? isTango === 'apple' ? 'Please Enter Domain ID' : 'Please Enter User ID'
+                      : ''
+                  "
+                  nzTooltipPlacement="bottomLeft"
+                  nzTooltipColor="red"
+          >
+            <nz-input-group
+              nzSearch
+              [nzAddOnAfter]="SearchIcon"
+              [nzSuffix]="CloseIcon"
+            >
+              <input
+                formControlName="empID"
+                nz-input
+                (input)="onUserInput($event)"
+                placeholder="{{isTango === 'apple' ? 'Enter Domain ID' :'Enter User ID'}}"
+              />
+  
+              <ng-template #empID let-control>
+                @if (control.errors?.['required']) {
+                   {{ isTango === 'apple' ? 'Please Enter Domain ID' : 'Please Enter User ID' }}
+                  
+                }
+              </ng-template>
+  
+              <ng-template #CloseIcon>
+                @if (frmUserMapping.get('filterStatus')?.value !== 'pending') {
+                @if (hasInput) {
+                  <!-- <span
+                    nz-icon
+                    nzType="close-circle"
+                    nzTheme="fill"
+                    (click)="cancel()"
+                    style="color: gray"
+                  ></span> -->
+                }
+              }
+              </ng-template>
+            </nz-input-group>
+  
+            <ng-template #SearchIcon>
+              @if (frmUserMapping.get('filterStatus')?.value !== 'pending') {
+              <button
+                nz-button
+                nzType="primary"
+                [nzLoading]="loadedShow$ | async"
+              >
+                <span nz-icon type="submit" nzType="search"></span>
+              </button>
+            }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </form>
+
+    </div>
+    @if (showSecondForm) {
+  
+        <div nz-col nzFlex="0 1 20%">
+          <form nz-form [formGroup]="secondFormGroup" nzLayout="vertical" class="h4">
+          <nz-form-item>
+            <nz-form-label nzFor="userName">User Name</nz-form-label>
+            <nz-form-control>
+                <input nz-input formControlName="userName" readonly />
+            </nz-form-control>
+          </nz-form-item>
+          </form>
+        </div>
+        <div nz-col nzFlex="0 1 20%">
+          <form nz-form [formGroup]="secondFormGroup" nzLayout="vertical" class="h4">
+          <nz-form-item>
+            <nz-form-label nzFor="emailId">Email Id</nz-form-label>
+            <nz-form-control>
+                <input nz-input formControlName="emailId" readonly />
+            </nz-form-control>
+          </nz-form-item>
+        </form>
+        </div>
+    }
+  </div>
+  <lib-user-role-location-mapping-table 
+    #UserRoleLocationMappingTableComponent
+    (editForm)="editLocations($event)"
+    [mappingDataListItem]="mappingDataList || []"
+    [filterStatus]="filterStatus"
+    [empId]="empId"
+    (selectedItemsChange)="onCheckedIdsChange($event)"
+    [showTable] = "showTable"
+
+  >
+  </lib-user-role-location-mapping-table>

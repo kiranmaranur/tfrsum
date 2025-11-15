@@ -1,0 +1,9 @@
+<form nz-form class="login-form" [formGroup]="changeRole" autocomplete="off" >
+    <nz-form-item>
+      <nz-form-control>
+        <nz-radio-group formControlName="newRole">
+            @for(role of rolesList; track role){
+                <nz-label nz-radio [nzValue]="role">{{role}} @if(role === currentRole){(Default Role)}</nz-label>
+            }
+          </nz-radio-group>
+        </nz-form-control></nz-form-item></form>

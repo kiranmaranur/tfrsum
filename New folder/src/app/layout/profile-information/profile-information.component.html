@@ -1,0 +1,42 @@
+<form [formGroup]="prfFrm" nz-form nzLayout="vertical" (ngSubmit)="onUpdate()">
+  <nz-row nz-flex [nzVertical]="true">
+    <nz-form-item>
+      <nz-form-label>{{ isTango === 'apple' ? 'Domain ID' : 'Employee ID' }} (Cannot be modified)</nz-form-label>
+      <nz-form-control>
+        <input nz-input type="text" formControlName="empId" />
+      </nz-form-control>
+    </nz-form-item>
+  </nz-row>
+  <nz-row nz-flex [nzVertical]="true">
+    <nz-form-item>
+      <nz-form-label>User name (Cannot be modified)</nz-form-label>
+      <nz-form-control>
+        <input nz-input type="text" formControlName="userName" />
+      </nz-form-control>
+    </nz-form-item>
+  </nz-row>
+  <nz-row nz-flex [nzVertical]="true">
+    <nz-form-item>
+      <nz-form-label>Email ID (Cannot be modified)</nz-form-label>
+      <nz-form-control>
+        <input nz-input type="text" formControlName="email" />
+      </nz-form-control>
+    </nz-form-item>
+  </nz-row>
+  <nz-row nz-flex [nzVertical]="true">
+    <nz-form-item>
+      <nz-form-label nzRequired>Mobile Number</nz-form-label>
+      <nz-form-control
+        nzErrorTip="Mobile Number is Required"
+      >
+        <input
+          nz-input
+          formControlName="mbNO"
+          maxlength="10"
+          [inputMask]="mobileNumberMask"
+          class="text-left"
+        />
+      </nz-form-control>
+    </nz-form-item>
+  </nz-row>
+</form>

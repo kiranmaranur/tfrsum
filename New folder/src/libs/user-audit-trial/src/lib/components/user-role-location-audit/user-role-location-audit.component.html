@@ -1,0 +1,87 @@
+<nz-page-header  >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span> User Role Location Audit
+    </nz-page-header-title>
+  </nz-page-header>
+  <form nz-form [formGroup]="locationauditform">
+        <div nz-row [nzGutter]="'16'" nzAlign="bottom">
+                <div nz-col nzFlex="0 1 10%">
+                    <nz-form-item>
+                        <nz-form-control>
+                            <nz-select [nzDropdownMatchSelectWidth]="false" nzPlaceHolder="Select" formControlName="filterStatus">
+                                <nz-option nzValue="all" nzLabel="All"></nz-option>
+                                <nz-option nzValue="userId" nzLabel="User Id"></nz-option>
+                            </nz-select>
+                        </nz-form-control>
+                    </nz-form-item>
+                </div>
+                @if(locationauditform.get('filterStatus')?.value === 'userId'){
+                    <div nz-col nzFlex="0 1 15%">
+                        <nz-form-item>
+                            <nz-form-label>User Id </nz-form-label>
+                            <nz-form-control>
+                                <input nz-input formControlName="userId">
+                            </nz-form-control>
+                        </nz-form-item>
+                    </div>
+                }
+            <div nz-col nzFlex="0 1 30%">
+                <nz-form-item>
+                    <nz-form-label>Date Range</nz-form-label>
+                    <nz-form-control>
+                        <nz-range-picker nzFormat="dd-MM-yyyy" [nzPlaceHolder]="['From Date', ' To Date']"
+                            formControlName="dateRange" [nzDisabledDate]="disabledDate" nzFormat="dd-MM-yyyy"
+                            >
+                        </nz-range-picker>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <div nz-col nzFlex="0 1 4%">
+                <nz-form-item>
+                    <nz-form-control>
+                        <button nz-button nzType="primary" (click)="onGo()">Go</button>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+            <div nz-col nzFlex="0 1 4%">
+                <nz-form-item>
+                    <nz-form-control>
+                        <button nz-button nzType="default" (click)="reset()">Reset</button>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+        </div>
+  </form>
+  <nz-card>
+    <nz-table #basicTable1 [nzBordered]="true" [nzData]="userRoleLocationDetails" [nzShowTotal]="rangeTemplate1"
+    [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]" [nzScroll]="{  y: '36vh' }">
+        <thead>
+            <tr>
+                <th nzAlign="center" nzWidth="60px">SR NO.</th>
+                @for (column of listOfColumns; track column) {
+                <th nzAlign="center" [nzWidth]="column.width" [nzSortFn]="column.compare">{{ column.title }}</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let data of basicTable1.data; let i = index">
+                <td nzAlign="center">
+                    {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+                </td>
+                <td nzAlign="center" nzEllipsis [title]="data.roleName">
+                    {{ data.roleName }}
+                </td>
+                <td nzAlign="center">{{ data.baseLocation }}</td>
+                <td nzAlign="center">{{ data.otherSolLocation }}</td>
+                <td nzAlign="center">{{ data.actionTaken }}</td>
+                <td nzAlign="center">{{ data.actionOn | date:'dd-MM-yyyy hh:mm a' }}</td>
+                <td nzAlign="center">{{ data.actionBy }}</td>
+
+            </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+    </nz-table>
+  </nz-card>

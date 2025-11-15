@@ -1,0 +1,304 @@
+<nz-page-header  >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span> User Status
+    </nz-page-header-title>
+  </nz-page-header>
+<form nz-form [formGroup]="userReportForm">
+    <div nz-row [nzGutter]="'16'" nzAlign="bottom" class="ml-1 h40">
+        <div nz-col nzFlex="0 1 10%" >
+            <nz-form-item>
+                <nz-form-control>
+                    <nz-select [nzDropdownMatchSelectWidth]="false" nzPlaceHolder="Select" formControlName="status">
+                        <nz-option nzValue="allUsers" nzLabel="All"></nz-option>
+                        <nz-option nzValue="active" nzLabel="Active"></nz-option>
+                        <nz-option nzValue="nonActive" nzLabel="InActive"></nz-option>
+                    </nz-select>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 10%">
+            <nz-form-item>
+                <nz-form-control
+                    nz-tooltip
+                  [nzTooltipTrigger]="
+                    userReportForm.get('userReportType')?.invalid && 
+                  (userReportForm.get('userReportType')?.dirty || userReportForm.get('userReportType')?.touched)
+                      ? 'hover'
+                      : null
+                  "
+                  [nzValidateStatus]="
+                    userReportForm.get('userReportType')?.invalid && 
+                  (userReportForm.get('userReportType')?.dirty || userReportForm.get('userReportType')?.touched)
+                      ? 'error'
+                      : ''
+                  "
+                  [nzTooltipTitle]="
+                    userReportForm.get('userReportType')?.invalid && 
+                  (userReportForm.get('userReportType')?.dirty || userReportForm.get('userReportType')?.touched)
+                      ? 'Please Select User Report Type'
+                      : ''
+                  "
+                  nzTooltipPlacement="bottomLeft"
+                  nzTooltipColor="red"
+                >
+                    <nz-select [nzDropdownMatchSelectWidth]="false" nzPlaceHolder="Select"
+                        formControlName="userReportType">
+                        <nz-option  nzLabel="Select"></nz-option>
+                        @if(userReportForm.get('status')?.value === 'active' && clientName === 'CUB'){
+                        <nz-option nzValue="liveUser" nzLabel="Live User"></nz-option>
+                        }
+                        <nz-option nzValue="asOfDate" nzLabel="As Of Date"></nz-option>
+                        <nz-option nzValue="dateRange" nzLabel="Date Range"></nz-option>
+                    </nz-select>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 22%" *ngIf="userReportForm.get('userReportType')?.value=='dateRange'">
+            <nz-form-item>
+                <nz-form-label>Date Range</nz-form-label>
+                <nz-form-control
+                     nz-tooltip
+                  [nzTooltipTrigger]="
+                    userReportForm.get('dateRange')?.invalid && 
+                  (userReportForm.get('dateRange')?.dirty || userReportForm.get('dateRange')?.touched)
+                      ? 'hover'
+                      : null
+                  "
+                  [nzValidateStatus]="
+                    userReportForm.get('dateRange')?.invalid && 
+                  (userReportForm.get('dateRange')?.dirty || userReportForm.get('dateRange')?.touched)
+                      ? 'error'
+                      : ''
+                  "
+                  [nzTooltipTitle]="
+                    userReportForm.get('dateRange')?.invalid && 
+                  (userReportForm.get('dateRange')?.dirty || userReportForm.get('dateRange')?.touched)
+                      ? 'Please Select Date Range'
+                      : ''
+                  "
+                  nzTooltipPlacement="bottomLeft"
+                  nzTooltipColor="red"
+                >
+                    <nz-range-picker nzFormat="dd-MM-yyyy" [nzPlaceHolder]="['From Date', ' To Date']"
+                        formControlName="dateRange" [nzDisabledDate]="disabledDate">
+                    </nz-range-picker>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 5%">
+            <nz-form-item>
+                <nz-form-control>
+                    <nz-space>
+                        <button *nzSpaceItem nz-button nzType="primary" 
+                            (click)="GetData()">Go</button>
+                    </nz-space>
+                </nz-form-control></nz-form-item>
+        </div>
+        <div nz-col nzFlex="0 1 5%">
+            <nz-form-item>
+                <nz-form-control>
+                    <nz-space>
+                        <button *nzSpaceItem nz-button  (click)="ResetForm()" nzType="primary">Reset</button>
+                    </nz-space>
+                </nz-form-control></nz-form-item>
+        </div>
+        <div nz-col nzFlex="auto">
+            <nz-form-item>
+                <nz-form-control>
+                    <div nz-row nzJustify="end" nzAlign="middle" nzGutter="8">
+                        <nz-space>
+                            <div *nzSpaceItem>
+                                <input type="text" nz-input placeholder="Search" formControlName="searchText"
+                                    />
+                            </div>
+                            <div *nzSpaceItem>
+                                <button nz-button type="button" (click)="DownloadCSV()" nz-tooltip="Download" nzType="primary">
+                                    <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+                                </button>
+                            </div>
+                        </nz-space>
+                        
+                    </div>
+                </nz-form-control>
+            </nz-form-item>
+        </div>
+
+    </div>
+</form>
+
+<nz-card>
+    <nz-table #basicTable1 [nzBordered]="true" [nzData]="userReportResponseModel" [nzShowTotal]="rangeTemplate1"
+        [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]" [nzScroll]="{  y: 'calc(100vh - 325px)'}">
+        <thead>
+            <tr>
+  <th nzAlign="center" nzWidth="60px">SR NO.</th>
+
+  @for (column of reportColumns; track column) {
+    @if (column.showIn.includes(userReportForm.get('userReportType')?.value || 'default')) {
+      @switch (column.title) {
+
+        @case ('EMP ID') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+         @case ('DOMAIN ID') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('USER NAME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('EMAIL ID') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('MOBILE NO') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('DEPARTMENT NAME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+
+        @case ('APPLICATION NAME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('ROLE') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @case ('BRANCH NAME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+        
+        @case ('LOGIN TIME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+         @case ('LOGIN TIME') {
+          <th  [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+        @default {
+          <th [nzWidth]="column.width" [nzSortFn]="column.compare">
+            {{ column.title }}
+          </th>
+        }
+
+      }
+    }
+  }
+
+</tr>
+
+        </thead>
+        <tbody>
+            <tr *ngFor="let data of basicTable1.data; let i = index">
+                <td nzAlign="center">
+                    {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+                </td>
+    @for (column of reportColumns; track column) {
+      @if (column.showIn.includes(userReportForm.get('userReportType')?.value || 'default')) {
+        @switch (column.title) {
+
+          @case ('EMP ID') {
+            <td nzEllipsis [title]="data.empId">
+              {{ data.empId }}
+            </td>
+          }
+           @case ('DOMAIN ID') {
+            <td nzEllipsis [title]="data.empId">
+              {{ data.empId }}
+            </td>
+          }
+
+          @case ('USER NAME') {
+            <td nzEllipsis [title]="data.userName">
+              {{ data.userName }}
+            </td>
+          }
+
+          @case ('EMAIL ID') {
+            <td nzEllipsis [title]="data.emailId">
+              {{ data.emailId }}
+            </td>
+          }
+
+          @case ('MOBILE NO') {
+            <td>
+              {{ data.mobileNo }}
+            </td>
+          }
+
+          @case ('DEPARTMENT NAME') {
+            <td>
+              {{ data.deptName }}
+            </td>
+          }
+
+         
+
+          @case ('APPLICATION NAME') {
+            <td nzEllipsis [title]="data.appName">
+              {{ data.appName }}
+            </td>
+          }
+
+          @case ('ROLE') {
+            <td nzEllipsis [title]="data.currentRole">
+              {{ data.currentRole }}
+            </td>
+          }
+
+          @case ('BRANCH NAME') {
+            <td nzEllipsis [title]="data.baseSolLocation">
+              {{ data.baseSolLocation }}
+            </td>
+          }
+           @case ('LOGIN TIME') {
+            <td>
+              {{ userReportForm.get('status')?.value === 'allUsers' ? data.lastUnblockedDate : data.loginTime }}
+            </td>
+          }
+          @case ('LOGOUT TIME') {
+            <td>
+              {{ data.logoutTime ==='null' ? '' : (data.logoutTime | date:'dd-MM-yyyy hh:mm a')}}
+            </td>
+          }
+
+        }
+      }
+    }
+            </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+    </nz-table>
+
+</nz-card>
+    

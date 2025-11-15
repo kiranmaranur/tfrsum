@@ -1,0 +1,405 @@
+<nz-page-header  >
+  <nz-page-header-title>
+      <span nz-icon nzType="" nzTheme="fill"></span> Department Master
+  </nz-page-header-title>
+  <nz-page-header-extra>
+    <div nz-col *ngIf="['all', 'active'].includes(departmentForm.get('filterStatus')?.value)">
+    <button nz-button nzType="primary" (click)="openAddDepartmentModal()">
+     Add Department</button>
+     </div>
+  </nz-page-header-extra>
+  </nz-page-header>
+<form nz-form [formGroup]="departmentForm">
+  <div nz-row [nzGutter]="16" nzAlign="middle" class="ml-1 mx-h-40">
+
+    <!-- Filter Select + Buttons -->
+    <div nz-col nzFlex="none">
+      <nz-form-item>
+        <nz-form-control>
+          <div nz-row nzGutter="8" nzAlign="middle">
+            <div nz-col>
+              <nz-select [nzDropdownMatchSelectWidth]="false" nzPlaceHolder="Select" formControlName="filterStatus">
+                <nz-option nzValue="all" nzLabel="All Departments"></nz-option>
+                <nz-option nzValue="active" nzLabel="Active Departments"></nz-option>
+                <nz-option nzValue="pending" nzLabel="Awaiting Checker Approval"></nz-option>
+                <nz-option nzValue="audit" nzLabel="Complete Audit Trail"></nz-option>
+              </nz-select>
+            </div>
+            <div nz-col *ngIf="['all', 'active'].includes(departmentForm.get('filterStatus')?.value)">
+              <button nz-button nzType="primary" (click)="departmentForm.get('filterStatus')?.setValue('pending')"
+                nz-tooltip="Awaiting For Checker Approval">{{pendingApprovalCount}}</button>
+            </div>
+            <div nz-col *ngIf="departmentForm.get('filterStatus')?.value !== 'audit'">
+              <button (click)="RefreshData()" nz-button nzType="default" nz-tooltip="Refresh">
+                <nz-icon nzType="sync" nzTheme="outline"></nz-icon>
+              </button>
+            </div>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- From Date -->
+    <div nz-col *ngIf="departmentForm.get('filterStatus')?.value === 'audit'">
+
+
+            <nz-form-item>
+                <nz-form-label>Date Range</nz-form-label>
+                <nz-form-control  
+                  nz-tooltip
+                  [nzTooltipTrigger]="
+                    departmentForm.get('dateRange')
+                      ?.invalid 
+                      ? 'hover'
+                      : null
+                  "
+                  [nzValidateStatus]="
+                    departmentForm.get('dateRange')
+                      ?.invalid
+                      ? 'error'
+                      : ''
+                  "
+                  [nzTooltipTitle]="
+                    departmentForm.get('dateRange')
+                      ?.invalid 
+                      ? 'Please Select Date Range'
+                      : ''
+                  "
+                  nzTooltipPlacement="bottomLeft"
+                  nzTooltipColor="red"
+                >
+                    <nz-range-picker nzFormat="dd-MM-yyyy" [nzPlaceHolder]="['From Date', ' To Date']"
+                        formControlName="dateRange" [nzDisabledDate]="disabledDate">
+                    </nz-range-picker>
+                </nz-form-control>
+            </nz-form-item>
+
+      <!-- <nz-form-item>
+        <nz-form-label>From Date</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker [nzDisabledDate]="disabledDate" formControlName="fromDate" nzFormat="dd-MM-yyyy">
+          </nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div nz-col *ngIf="departmentForm.get('filterStatus')?.value === 'audit'">
+      <nz-form-item>
+        <nz-form-label>To Date</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker [nzDisabledDate]="disableToDate" formControlName="toDate" nzFormat="dd-MM-yyyy">
+          </nz-date-picker>
+        </nz-form-control>
+      </nz-form-item> -->
+    </div>
+
+    <!-- Go & Reset Buttons -->
+    <div nz-col *ngIf="departmentForm.get('filterStatus')?.value === 'audit'">
+      <nz-form-item>
+        <nz-form-control >
+          <nz-space>
+            <button
+           
+            *nzSpaceItem nz-button nzType="primary" (click)="getAuditTrialData()"
+              >Go</button>
+            <button *nzSpaceItem (click)="ResetForm()" nz-button nzType="primary">Reset</button>
+          </nz-space>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- Search + Add + Download -->
+    <div nz-col nzFlex="auto">
+      <nz-form-item>
+        <nz-form-control>
+          <div nz-row nzJustify="end" nzAlign="middle" nzGutter="8">
+            <div nz-col>
+              <input type="text" nz-input placeholder="Search" formControlName="searchText" />
+            </div>
+            <div nz-col>
+              <button (click)="DownloadCSV()" nz-button nzType="primary" nz-tooltip="Download">
+                <nz-icon nzType="download" nzTheme="outline"></nz-icon>
+              </button>
+            </div>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+  </div>
+</form>
+
+  <nz-card>
+    <nz-table #basicTable1 [nzBordered]="true" [nzData]="departmentData" [nzShowTotal]="rangeTemplate1" [nzPageSize]="10"
+    [nzScroll]="{ y: 'calc(100vh - 330px)' }" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]">
+    <thead>
+      <tr>
+        <th nzAlign="center" nzWidth="60px" nzLeft>SR NO</th>
+        @for (column of departmentColumns; track column) {
+        <th  *ngIf="column.showIn.includes(departmentForm.get('filterStatus')?.value)"
+          [nzSortFn]="column.compare" [nzWidth]="column.width" [nzLeft]="column.fixed === 'left'">{{ column.title }}</th>
+        }
+        <th nzAlign="center"
+          *ngIf="departmentForm.get('filterStatus')?.value=='all' ||departmentForm.get('filterStatus')?.value=='active' || departmentForm.get('filterStatus')?.value=='pending'"
+           nzWidth="90px" nzRight>ACTIONS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of basicTable1.data; let i = index">
+        <td  nzAlign="center" nzLeft>
+          {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+        </td>
+        <td  nzEllipsis nzLeft>
+          {{ data.deptName ? data.deptName:''}}
+        </td>
+        <td >{{ data.deptDesc?data.deptDesc:''}}</td>
+        <td  *ngIf="!departmentForm.get('filterStatus')?.value.includes('active')">{{
+          data.isEnable?'Enabled':'Disabled'}}</td>
+        <td  *ngIf="data.makerAction">{{ data.makerAction }}</td>
+        <td  *ngIf="data.makerUserName">{{data.makerEmpId}} - {{ data.makerUserName }}
+          {{data.makerUserRole}}</td>
+        <td  *ngIf="data.makerDateTime">{{ data.makerDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+        <td  *ngIf="data.pendingSince"> {{ data.pendingSince == -1 ? 'Today': data.pendingSince == 1 ?
+          data.pendingSince+' Day':data.pendingSince+' Days'}}
+        </td>
+        <td  nzEllipsis [title]="data.checkerUserRole" *ngIf="departmentForm.get('filterStatus')?.value.includes('audit')">{{ data.checkerUserName
+          }} - {{data.checkerUserRole}}</td>
+        <td  *ngIf="departmentForm.get('filterStatus')?.value.includes('audit')">{{
+          data.checkerDateTime? (data.checkerDateTime | date:'dd-MM-yyyy hh:mm a'):''}}</td>
+        <td  *ngIf="departmentForm.get('filterStatus')?.value.includes('audit')">
+          @if(data.checkerAction==1)
+          {
+          Approved
+          }
+          @else if(data.checkerAction==0)
+          {
+          Pending
+          }
+          @else{
+          Rejected
+          }
+        <td nzAlign="center" *ngIf="!departmentForm.get('filterStatus')?.value.includes('audit')" nzRight>
+          <nz-space>
+            @if(departmentForm.get('filterStatus')?.value=='all' || departmentForm.get('filterStatus')?.value=='active'){
+            <button nz-tooltip="Edit" *nzSpaceItem
+              nz-button  [disabled]="currentUserName==data.makerUserName || data.isEditable === 0" nzType="link" (click)="GetEditMode(data)">
+              <nz-icon nzType="edit" nzTheme="outline" />
+            </button>
+            }
+            @if(departmentForm.get('filterStatus')?.value=='pending'){
+            <button *nzSpaceItem nz-tooltip="Edit"  nz-button
+              [disabled]="currentUserName==data.makerUserName" nzType="link" (click)="GetEditModeForChecker(data)">
+              <nz-icon nzType="edit" nzTheme="outline" />
+            </button>
+            }
+            <button *nzSpaceItem nz-tooltip="Audit Trail"  nz-button
+               nzType="link" (click)="onGo(data)">
+              <nz-icon nzType="menu-fold" nzTheme="outline" />
+            </button>
+
+          </nz-space>
+        </td>
+      </tr>
+    </tbody>
+
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+      {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+  </nz-table>
+  </nz-card>
+  
+
+
+<!-- Department Add Update Form -->
+<nz-modal [nzKeyboard]="false"    
+  [nzFooter]="modalFooterTpl"
+  [nzBodyStyle]="{height:'40vh'}"
+  [nzWidth]="'600px'"
+  [(nzVisible)]="isVisibleAddUpdateForm"
+  [nzTitle]="isEditModeOpen ? 'Edit Department' : 'Add Department'"
+  (nzOnCancel)="isVisibleAddUpdateForm = false;departmentAddUpdateForm.reset()"
+  [nzMaskClosable]="'false'">
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical"  [formGroup]="departmentAddUpdateForm">
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzFlex="0 1 100%">
+            <nz-form-item>
+              <nz-form-label nzRequired>Department Name</nz-form-label>
+              <nz-form-control nzErrorTip="Please Enter Department Name">
+                <input nz-input formControlName="departmentName" />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          
+        </div>
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzFlex="0 1 100%">
+            <nz-form-item>
+              <nz-form-label nzRequired>Department Description</nz-form-label>
+              <nz-form-control nzErrorTip="Please Enter Department Description">
+                <textarea nz-input placeholder="Minimum 5 Characters" maxlength="50"
+                  formControlName="departmentDesc"></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+       <div nz-row [nzGutter]="16" class="ml-5">
+          <div nz-col nzFlex="0 1 100%">
+            <nz-form-item>
+              <nz-form-control >
+               <nz-space [nzDirection]="'horizontal'" [nzAlign]="'center'">
+                  <nz-form-label *nzSpaceItem>Is Enable</nz-form-label>
+                  <nz-switch  nzSize="small" *nzSpaceItem formControlName="isEnable" [nzDisabled]="!isEditModeOpen"></nz-switch>
+                  <!-- <label nz-checkbox formControlName="isEnable" [nzDisabled]="!isEditModeOpen"></label> -->
+               </nz-space>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+      <!-- <div nz-row nzJustify="end">
+        <div nz-col>
+          <nz-form-item>
+            <nz-form-control>
+              <button type="submit" [disabled]="departmentAddUpdateForm.invalid" nz-button nzType="primary">
+                {{ isEditModeOpen ? 'Update' : 'Add' }}
+              </button>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div> -->
+    </form>
+  </ng-container>
+  <ng-template #modalFooterTpl>
+    <button nz-button nzType="primary" type="button" (click)= "AddEditDepartment($event)">
+      {{ isEditModeOpen ? 'Update' : 'Add' }}
+    </button>
+  </ng-template>
+</nz-modal>
+
+
+<!-- Awating Checker Approval Approve Or Reject -->
+<nz-modal nzWidth="700px" [nzKeyboard]="false" [nzFooter]="modalFooter" [(nzVisible)]="isVisibleCheckerModal"
+  [nzTitle]="'Awaiting Checker Approval'"
+  (nzOnCancel)="isVisibleCheckerModal = false;awatingCheckerApproveRejectForm.reset()">
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" 
+      [formGroup]="awatingCheckerApproveRejectForm">
+
+      <!-- Department Name & Description in Same Row -->
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Department Name</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter Department Name">
+              <input nz-input formControlName="departmentName" />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Department Description</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter Department Description">
+              <textarea nz-input placeholder="Minimum 5 Characters" maxlength="50" formControlName="departmentDesc"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="4" class="mt-ml">
+          <nz-form-item>
+            <nz-form-control>
+              <nz-space [nzDirection]="'horizontal'" [nzAlign]="'center'">
+                  <nz-form-label *nzSpaceItem>Is Enable</nz-form-label>
+                  <nz-switch  nzSize="small" *nzSpaceItem formControlName="isEnable"></nz-switch>
+               </nz-space>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+
+      <!-- Is Enable -->
+      <!-- <div nz-row>
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Is Enable</nz-form-label>
+            <nz-form-control>
+              <label nz-checkbox formControlName="isEnable">
+                Is Enable
+              </label>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div> -->
+
+      <!-- Maker Action, Details, DateTime in Same Row -->
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Action</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="makerAction" />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Details</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="makerDetails" />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label>Maker Date and Time</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="makerDateTime" />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+
+      <!-- Checker Action -->
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label nzRequired >Checker Action</nz-form-label>
+            <nz-form-control nzErrorTip="Please Select Checker Action">
+              <nz-select formControlName="checkerAction" nzAllowClear="false" nzPlaceHolder="Choose"
+                [nzDropdownMatchSelectWidth]="false">
+                <nz-option nzValue="-1" nzLabel="Select"></nz-option>
+                <nz-option nzValue="Approved" nzLabel="Approved"></nz-option>
+                <nz-option nzValue="Reject" nzLabel="Reject"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col [nzOffset]="8" [nzSpan]="8">
+          <nz-form-item>
+            <nz-form-label nzRequired >Checker Remarks</nz-form-label>
+            <nz-form-control nzErrorTip="Please Enter Remarks">
+              <input nz-input placeholder="Minimum 5 Characters" formControlName="remarks" />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+     <!-- <div nz-row nzJustify="end">
+  <div nz-col>
+    <nz-form-item>
+      <nz-form-control>
+        <button type="submit" [disabled]="awatingCheckerApproveRejectForm.invalid" nz-button nzType="primary">
+          Update
+        </button>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+</div> -->
+
+    </form>
+  </ng-container>
+  <ng-template #modalFooter>
+    <button type="submit" (click)="showConfirmForChecker()"  nz-button nzType="primary">
+      Update
+    </button>
+  </ng-template>
+</nz-modal>

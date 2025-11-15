@@ -1,0 +1,375 @@
+<nz-card *ngIf="!isShowBulkTable"> 
+  <nz-table *ngIf="!isShowBulkTable"
+  #userTable
+  [nzData]="usersList || []"
+  [nzShowTotal]="rangeTemplate"
+  [nzBordered]="true"
+  [nzPageSize]="10"
+  nzShowSizeChanger
+  [nzPageSizeOptions]="[10, 25, 50, 100]"
+  [nzScroll]="{  y: 'calc(100vh - 333px)'}"
+>
+<thead>
+    <tr>
+        <!-- @if(selected === 'all' || selected === 'active' || selected === 'pending'){
+            <th nzLeft nzWidth="26px"><input type="checkbox" [disabled]="CheckAllButtonEnabledOrNot()" [(ngModel)]="isSelectedAllRecords" (change)="CheckAllOrRemove()" /></th>
+        } -->
+        @if(selected === 'all' || selected === 'active' || selected === 'pending'){
+          <th nzLeft nzWidth="40px"
+                [nzChecked]="checked"
+                [nzIndeterminate]="indeterminate"
+                nzLabel="Select all"
+                (nzCheckedChange)="onAllChecked($event)"
+              ></th>
+          }
+      <th nzLeft nzWidth="60px" nzAlign="center">SR NO</th>
+  
+      @for (column of listOfColumn; track column) {
+        @switch (column.title) {
+          @case ('EMP ID') {
+                <th nzLeft  nzWidth="130px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+           @case ('DOMAIN ID') {
+                <th nzLeft  nzWidth="130px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          @case ('USER NAME') {
+            <th nzWidth="150px"  [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          @case ('EMAIL ID') {
+            @if(selected !== 'pending'){
+            <th  nzWidth="180px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('MOBILE NUMBER') {
+            @if(selected !== 'pending'){
+            <th  nzWidth="130px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('DEPARTMENT NAME') {
+            @if(selected !== 'pending'){
+            <th  nzWidth="150px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('BLOCKED') {
+            <th nzAlign="center" nzWidth="80px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          @case ('LOCKED') {
+            <th  nzAlign="center" nzWidth="80px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          @case ('DISABLED') {
+            <th  nzAlign="center" nzWidth="80px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+          @case ('ACTION') {
+            @if(selected === 'pending' || selected === 'audit'){
+            <th  nzWidth="80px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }         
+         }
+          @case ('MAKER DETAILS') {
+            @if(selected === 'pending' || selected === 'audit'){
+            <th nzWidth="280px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('MAKER DATE & TIME') {
+            @if(selected === 'pending' || selected === 'audit'){
+            <th  nzWidth="160px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('PENDING SINCE') {
+            @if(selected === 'pending'){
+            <th  nzWidth="150px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('CHECKER DETAILS') {
+            @if(selected === 'audit'){
+            <th  nzWidth="280px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('CHECKER DATE & TIME') {
+            @if(selected === 'audit'){
+            <th  nzWidth="170px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          @case ('CHECKER ACTION') {
+            @if(selected === 'audit'){
+            <th  nzWidth="150px" [nzSortFn]="column.compare">{{ column.title }}</th>
+            }
+          }
+          
+          @default {
+            <th  nzWidth="100px" [nzSortFn]="column.compare">{{ column.title }}</th>
+          }
+        }
+      }
+      @if (selected !=='audit') {
+        <th nzRight nzAlign="center" nzWidth="90px">ACTION</th>
+      }
+    </tr>
+  </thead>
+  
+  <tbody>
+    @for(item of userTable.data; track item; let i = $index) {
+    <tr>
+     <!-- @if(selected === 'all' || selected === 'active' ||  selected === 'pending'){
+        <td nzLeft  ><input type="checkbox" (change)="CheckAllSelectedOrNot()" [(ngModel)]="item.isSelected" [disabled]="item.isEditable==0 || loggedInUserId==item.userId || loggedInUserId==item.parentId" /></td>
+     } -->
+
+     @if(selected === 'all' || selected === 'active' ||  selected === 'pending'){
+          <td nzLeft
+              [nzChecked]="setOfCheckedItems.has(item.userId)"
+              [nzDisabled]="item.isEditable === 0"
+              [nzLabel]="item.userName"
+              (nzCheckedChange)="onItemChecked(item.userId, $event)"
+            ></td>
+        }
+      <td nzLeft nzAlign="center">
+        {{ (userTable.nzPageIndex - 1) * userTable.nzPageSize + (i + 1) }}
+      </td>
+      <td nzLeft >{{ item.empId }}</td>
+      @if(this.userloginData.isRoleBasedAccess !== 'Y'){
+        <td nzEllipsis [title]="item.userName"> 
+        <nz-space>
+          @if(item.isSuperAdmin==1){
+             <span *nzSpaceItem nz-icon  nzType="user" nzTheme="outline" nz-tooltip="User is superadmin" ></span>
+          }
+          <span *nzSpaceItem >{{ item.userName }}</span>
+        </nz-space>
+      </td>
+      }
+      @if(this.userloginData.isRoleBasedAccess === 'Y'){
+        <td nzEllipsis [title]="item.userName"> 
+        <nz-space>
+           <!-- @if(item.uamRoles=='UAM'){
+          <span *nzSpaceItem nz-icon  nzType="user" nzTheme="outline" nz-tooltip="User is UAM" ></span>
+           } -->
+          <span *nzSpaceItem >{{ item.userName }}</span>
+        </nz-space>
+      </td>
+      }
+      
+      @if(selected !== 'pending'){
+        <td  nzEllipsis [title]="item.emailId">{{ item.emailId }}</td>
+      }
+      @if(selected !== 'pending'){
+        <td >{{ item.mobileNo }}</td>
+      }
+      @if(selected !== 'pending'){
+        <td >{{item.deptName}}</td>
+      }
+      <td nzAlign="center"> <button *ngIf="item.isBlocked === 1 && (selected=='all' || selected=='pending')" [disabled]="item.isEditable==0 || selected=='pending' || item.isDisabled===1" (click)="UnBlockUser(item)" nz-button nzType="link" title="Click to Unblock User">
+          <nz-icon nzType="stop" nzTheme="outline" style="color: red;"></nz-icon>
+              </button> 
+              @if(selected!='all' && selected!='active' && selected!='pending')
+              {
+                {{item.isBlocked === 1 ? 'YES' : 'NO'}}
+              }
+      </td>
+      <td nzAlign="center">
+      <button [disabled]="item.isEditable==0 || selected=='pending' || item.isDisabled===1" (click)="UnLockUsers(item)" *ngIf="item.isLocked === 1 && (selected=='all' || selected=='pending' || selected=='active' )"  nz-button nzType="link" title="Click to UnLock User">
+          <nz-icon nzType="lock" nzTheme="outline" style="color: red;"></nz-icon>
+              </button> 
+              @if(selected!='all' && selected!='active' && selected!='pending')
+              {
+                {{item.isLocked === 1 ? 'YES' : 'NO'}}
+              }
+      </td>
+      <td nzAlign="center"><button [disabled]="item.isEditable==0 || selected=='pending'" *ngIf="item.isDisabled === 1 && (selected=='all'|| selected=='pending' || selected=='active')" nz-button  nzType="link" title="User is disabled">
+         <nz-icon nzType="user" nzTheme="outline" />
+              </button>
+               @if(selected!='all' && selected!='active' && selected!='pending')
+              {
+                {{item.isDisabled === 1 ? 'YES' : 'NO'}}
+              }
+            </td>
+      @if(selected === 'pending' || selected === 'audit'){
+        <td > {{item.lastAction}} </td>
+      }
+      @if(selected === 'pending' || selected === 'audit'){
+        <td > {{item.makerEmpId}}-{{item.makerUserName}}-{{item.makerUserRole}}</td>
+      }
+      @if(selected === 'pending' || selected === 'audit'){
+        <td > {{item.makerDateTime | date:'dd-MM-yyyy hh:mm a'}}</td>
+      }
+      @if(selected === 'pending'){
+        <td > {{ item.pendingSince == -1 ? 'Today': item.pendingSince == 1 ? item.pendingSince+' Day':item.pendingSince+' Days'}} </td>
+      }
+      @if(selected === 'audit'){
+        <td > {{item.checkerUserId}} - {{item.checkerUserName}} - {{item.checkerUserRole}}</td>
+      }
+      @if(selected === 'audit'){
+        <td > {{item.checkerDateTime | date :'dd-MM-yyyy hh:mm a'}}</td>
+      }
+      @if(selected === 'audit'){
+        <td > {{item.checkerAction == 0 ? 'Pending' : item.checkerAction == 1 ? 'Approved' :'Rejected'}}</td>
+      }
+      @if(selected !== 'audit'){
+        <td nzRight nzAlign="center">
+            <nz-space>
+              @if(selected === 'active')
+              {
+              <button nz-button nzType="link"  [disabled]="item.isEditable==0  || item.isDisabled==1 " href="#" (click)="GetUserDetail(item,'active')" *nzSpaceItem [nz-tooltip]="item.isEditable==0  || item.isDisabled==1 || item.userId==loggedInUserId ? 'Awaiting For Checker Approval' : 'Edit User'"
+                ><span nz-icon nzType="edit" nzTheme="outline"></span
+              ></button>
+              }
+              @else if(selected === 'all')
+              {
+                <button nz-button nzType="link"  (click)="GetUserDetail(item,'all')" [disabled]="item.isEditable==0  || item.isDisabled==1 " href="#" *nzSpaceItem [nz-tooltip]="item.isEditable==0  || item.isDisabled==1 || item.userId==loggedInUserId ? 'Awaiting For Checker Approval' : 'Edit User'"
+                ><span nz-icon nzType="edit" nzTheme="outline"></span
+              ></button>
+                }
+                @else if(selected === 'pending')
+                {
+                  <button nz-button nzType="link"  (click)="GetUserDetail(item,'pending')"  [disabled]="item.isEditable==0 " href="#" *nzSpaceItem [nz-tooltip]="item.makerUserId==loggedInUserId ? 'Awaiting For Checker Approval' : 'Edit'"
+                ><span nz-icon nzType="edit" nzTheme="outline"></span
+              ></button>  
+                }
+                @if(selected !== 'pending'){
+                  <button nz-button nzType="link"  (click)="OpenAuditModal(item)" href="#" *nzSpaceItem nz-tooltip="Audit Trail"
+                ><span nz-icon nzType="menu-fold" nzTheme="outline"></span
+              ></button>
+                }
+                @if(selected === 'pending'){
+                  <button nz-button  nzType="link" (click)="OpenAwaitingcheckerAuditModal(item)" href="#" *nzSpaceItem nz-tooltip="Audit Trail"
+                ><span nz-icon nzType="menu-fold" nzTheme="outline"></span
+              ></button>
+                }
+              
+            </nz-space>
+        </td>
+
+      }
+ 
+    </tr>
+    }
+  </tbody>
+  <ng-template #rangeTemplate let-range="range" let-total>
+    {{ range[0] }}-{{ range[1] }} of {{ total }} items
+  </ng-template>
+</nz-table>
+</nz-card>
+
+
+
+<nz-modal  [nzWidth]="'900px'"  [nzFooter]="null" [nzMaskClosable]="false" [nzKeyboard]="false" [nzCentered]="true"
+  [(nzVisible)]="isShowAuditModal" (nzOnCancel)="isShowAuditModal = false; auditTrailData = []" nzTitle="Audit Trail" [nzMaskClosable]="'false'">
+  <nz-spin
+  class="spin-global"
+  [nzSpinning]="(globalLoading$ | async) === false"
+>
+  <ng-container *nzModalContent>
+        <nz-table   #basicTable nzVirtualScroll [nzScroll]="{ x: '1200px', y: '49vh' }" 
+        [nzBordered]="true" [nzData]="auditTrailData" [nzShowPagination]="true" [nzPageSize]="10"
+        nzShowSizeChanger   [nzShowTotal]="rangeTemplate"
+        [nzPageSizeOptions]="[10, 25, 50, 100]" [noDataVirtualHeight]="'307px'" >
+          <thead>
+            <tr>
+              <th nzWidth="60px" nzAlign="center" >SR NO</th>
+              <th nzWidth="120px" >{{ isTango === 'apple' ? 'DOMAIN ID' : 'EMP ID' }}</th>
+              <th nzWidth="200px" >USER NAME</th>
+              <th nzWidth="400px">ACTION TAKEN</th>
+              <th nzWidth="300px" >ACTION BY</th>
+              <!-- <th nzWidth="180px" >ACTION PERFORMER ROLE</th> -->
+              <th nzWidth="150px" >ACTION ON DATE</th>
+            </tr>
+          </thead>
+          <tbody >
+            <!-- <ng-template nz-virtual-scroll > -->
+              @for(data of basicTable.data;track data; let i = $index){
+                <tr >
+                  <td  nzAlign="center">
+                    {{
+                      (basicTable.nzPageIndex - 1) * basicTable.nzPageSize + i + 1
+                    }}
+                  </td>             
+                  <td >{{ data.empId }}</td>
+                  <td nzEllipsis [title]="data.userName">{{ data.userName }}</td>
+                  <td >{{ data.actionTaken }}</td>
+                  <td >{{ data.actionPerformerName }}</td>
+                  <!-- <td >{{ data.actionPerformerRole }}</td> -->
+                  <td >{{ data.actionOnDt | date:'dd-MM-yyyy hh:mm a' }}</td>
+                </tr>
+              }
+            
+            <!-- </ng-template> -->
+          </tbody>
+          <ng-template #rangeTemplate let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+          </ng-template>
+        </nz-table>
+  </ng-container>
+</nz-spin>
+</nz-modal>
+
+
+
+
+<nz-card *ngIf="isShowBulkTable">
+  <nz-table
+  *ngIf="isShowBulkTable"
+  #bulkUserDatas
+  [nzData]="bulkUserData"
+  [nzShowTotal]="rangeTemplate"
+  [nzPageSize]="10"
+  nzShowSizeChanger
+  [nzBordered]="true"
+  [nzPageSizeOptions]="[10, 25, 50, 100]"
+  [nzScroll]="{  y: 'calc(100vh - 305px)' }"
+>
+<thead>
+    <tr>
+      <th nzWidth="60px" nzAlign="center">SR NO</th>
+      @for(columns of listOfColumnForBulkUserUpload;track columns){
+        @switch(columns.title){
+          @case('TOTAL RECORDS'){
+            <th
+              nzAlign="center"
+              [nzSortFn]="columns.compare"
+              [nzWidth]="columns.width"
+            >
+              {{ columns.title }}
+            </th>
+          }
+          @case('SUCCESS RECORDS'){
+            <th
+              nzAlign="center"
+              [nzSortFn]="columns.compare"
+              [nzWidth]="columns.width"
+            >
+              {{ columns.title }}
+            </th>
+          }
+          @case('FAILURE RECORDS'){
+            <th
+              nzAlign="center"
+              [nzSortFn]="columns.compare"
+              [nzWidth]="columns.width"
+            >
+              {{ columns.title }}
+            </th>
+          }
+          @default {
+          <th [nzSortFn]="columns.compare" [nzWidth]="columns.width">{{columns.title}}</th>
+          }
+        }
+      }
+    </tr>
+  </thead>
+  <tbody>
+     <tr *ngFor="let data of bulkUserDatas.data; let i = index">
+            <td nzAlign="center">
+              {{ (bulkUserDatas.nzPageIndex - 1) * bulkUserDatas.nzPageSize + i + 1 }}
+            </td>
+            <td  nzEllipsis [title]="data.filename">{{data.filename}}</td>
+            <td  nzEllipsis [title]="data.fileExtn">{{data.fileExtn}}</td>
+            <td  nzEllipsis [title]="data.uploadedDate">{{data.uploadedDate | date:'dd-MM-yyyy hh:mm a'}}</td>
+            <td  nzEllipsis [title]="data.uploadedByUserName">{{data.uploadedByUserName}}</td>
+            <td  nzEllipsis nzAlign="center" [title]="data.totalRecords"><button nz-button nzType="link" (click)="OnClickDownloadBulkTable('total',data.fileId)" [disabled]="data.totalRecords==0">{{data.totalRecords}}</button></td>
+            <td  nzEllipsis nzAlign="center" [title]="data.successRecords"><button nz-button nzType="link" (click)="OnClickDownloadBulkTable('success',data.fileId)" [style.color]="'green !important'" [disabled]="data.successRecords==0">{{data.successRecords}}</button></td>
+            <td  nzEllipsis nzAlign="center" [title]="data.failedRecords"><button nz-button nzType="link" (click)="OnClickDownloadBulkTable('failed',data.fileId)" [style.color]="'red !important'"  [disabled]="data.failedRecords==0">{{data.failedRecords}}</button></td>
+            <td  nzEllipsis [title]="data.fileStatus">{{data.fileStatus}}</td>            
+          </tr>
+  </tbody>
+  <ng-template #rangeTemplate let-range="range" let-total>
+    {{ range[0] }}-{{ range[1] }} of {{ total }} items
+  </ng-template>
+</nz-table>
+</nz-card>

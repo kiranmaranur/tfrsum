@@ -1,0 +1,201 @@
+@import 'ng-zorro-antd/ng-zorro-antd.less';
+
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-Regular.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-RegularItalic.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-RegularItalic.woff') format('woff');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-Medium.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-Medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-MediumItalic.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-MediumItalic.woff') format('woff');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-Bold.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    url('../assets/fonts/Roboto-BoldItalic.woff2') format('woff2'),
+    url('../assets/fonts/Roboto-BoldItalic.woff') format('woff');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+// -------- override less variables -----------
+@font-family: 'Roboto';
+@font-size-base: 12px;
+@font-size-lg: @font-size-base + 2px;
+@font-size-sm: 11px;
+
+// vertical paddings
+@padding-lg: 20px; // containers
+@padding-md: 16px; // small containers and buttons
+@padding-sm: 12px; // Form controls and items
+@padding-xs: 8px; // small items
+@padding-xss: 4px; // more small
+
+// vertical margins
+@margin-lg: 24px; // containers
+@margin-md: 16px; // small containers and buttons
+@margin-sm: 12px; // Form controls and items
+@margin-xs: 8px; // small items
+@margin-xss: 4px; // more small
+
+// height rules
+@height-base: 32px;
+@height-lg: 40px;
+@height-sm: 16px;
+
+
+//Colors  rgb(11,87,208)
+@primary-color: #033f9a;// #17479e; //rgb(23,72,158);
+@secondary-color: #216797;// #FFDD00; link
+@menu-highlight-color:rgb(250, 246, 246);
+@color-1: #FEC337; // gold
+@color-2: #8DA3BF;
+@color-3: #FFFCDF; // table row hover
+@color-4: #EEF2F7; // table heading
+@color-5: #616B72; // descriptions heading
+@color-6: #F2FCFF; // descriptions heading background
+@color-7: #8DA3BF; //select Active Dropdown
+@color-8: #899197; // selected dropdown color
+@color-9: #05162A; //radio btn
+@color-10:#4DB9E8;
+@grey-shade-1: #eeedea;
+@grey-shade-2:fade(@grey-shade-1, 30%);
+@grey-shade-3:#C8E8F6;//btnBG
+@tzGrey: #313a46;
+//4d4d4d back arrow
+
+//card
+@card-padding-base: 16px;
+@card-radius: 8px;
+
+// Background color for `<body>`
+@body-background: #EFEFEF;
+
+// Layout
+@layout-body-background:@body-background;
+@layout-header-background: linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(218,218,218,1) 100%);
+@layout-header-height: 56px;
+@layout-header-padding: 0 16px 0 16px;
+@layout-footer-padding: 8px 16px;
+@page-header-heading-title: 16px; //@heading-4-size;
+
+//form
+@form-vertical-label-padding: 0 0 0px;
+
+//menu
+@menu-collapsed-width: 40px;
+// @menu-item-active-border-width: 0px;
+@menu-icon-size: 24px;
+@menu-icon-size-lg: 24px;
+@menu-item-height: 50px;
+// @menu-inline-toplevel-item-height: 44px;
+@menu-item-color: @color-2;
+@menu-inline-submenu-bg: @grey-shade-1;
+// @menu-item-height: 30px;
+@menu-item-padding: 0;
+@menu-item-active-border-width: 0;
+@menu-bg:@tzGrey;
+@menu-popup-bg:@tzGrey;
+@menu-item-active-bg: @tzGrey;
+@menu-item-vertical-margin: 0;
+@menu-item-boundary-margin:0;
+@menu-horizontal-line-height:46px;
+
+
+// Table
+// @table-bg: @body-background;
+@table-header-bg:#3565AE;
+@table-header-color: @black;
+@table-header-color: @text-color;
+@table-padding-vertical: 8px;
+@table-padding-horizontal: 8px;
+// @table-border-color: red;
+@table-border-radius-base: 0;
+@table-row-hover-bg: @color-3;
+
+// page header
+@page-header-heading-title: 16px; //@heading-4-size;
+@page-header-padding: 0;
+// @page-header-padding-vertical: 8px;
+// .ant-avatar-square
+@avatar-border-radius: 8px;
+@page-header-tabs-tab-font-size: 13px;
+
+
+//Pagination
+@pagination-item-size:20px;
+
+
+@modal-header-padding-vertical: 8px;
+@modal-header-padding-horizontal: 12px;
+@modal-body-padding: 12px;
+@modal-header-bg:  @primary-color;
+@modal-heading-color:#fff;
+@modal-border-radius: 8px;
+@modal-footer-padding-horizontal : 12px;
+// @modal-header-close-size:20px;
+@modal-close-color: #fff;
+@modal-footer-bg:@grey-shade-1;
+
+//confirm
+@modal-confirm-body-padding: 16px 16px 16px;
+
+//description
+@descriptions-bg: @primary-1;
+@descriptions-title-margin-bottom: 18px;
+@descriptions-default-padding: 4px 8px;
+
+// Descriptions
+@descriptions-bg: @grey-shade-2;
+@descriptions-default-padding:@padding-xs @padding-md;
+@descriptions-title-margin-bottom: 12px;
+
+
+//drawer
+// @{ant-prefix}-drawer
+@drawer-header-padding: 12px 18px;
+// @drawer-title-font-size;
+// @drawer-title-line-height
+
+@border-color:#dddddd;
+@table-alternate-row-bg:#f7f9ff;
+@table-row-hover:#FFFCDF;
+@primary-light-color:#cedff9;
+@link-hover:#002256;

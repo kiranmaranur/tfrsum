@@ -1,0 +1,44 @@
+<nz-page-header  >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span>User Report
+    </nz-page-header-title>
+    
+  </nz-page-header>
+  <nz-card>
+    <nz-table #basicTable1 [nzBordered]="true" [nzData]="userReportData" [nzShowTotal]="rangeTemplate1" [nzPageSize]="10"
+    nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]">
+    <thead>
+        <tr>
+            <th nzAlign="center">Report Type</th>
+            <th nzAlign="center">User Id</th>
+            <th nzAlign="center">Status</th>
+            <th nzAlign="center">Actions</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let data of basicTable1.data; let i = index">
+            <td nzAlign="center" nzEllipsis [title]="data.reportType">
+                {{ data.reportType }}
+            </td>
+            <td nzAlign="center"><input type='text' [(ngModel)]="data.inputValue" nz-input [disabled]="data.isInputDisabled"
+                    [placeholder]="!data.isInputDisabled?'Enter User ID':''"></td>
+            <td nzAlign="center">{{ data.status }}</td>
+            <td nzAlign="center">
+                <nz-space>
+                    <button [disabled]="!data.raiseButtonEnabled" nz-button nzType="link" (click)="onRaiseRequest(data)">
+                        <i nz-icon nzType="send"></i>
+                    </button>
+                    <button [disabled]="!data.downloadButtonEnabled" nz-button nzType="link" (click)="DownloadCSV(data)">
+                        <i nz-icon nzType="download"></i>
+                    </button>
+                </nz-space>
+            </td>
+        </tr>
+    </tbody>
+
+    <ng-template #rangeTemplate1 let-range="range" let-total>
+        {{ range[0] }}-{{ range[1] }} of {{ total }} items
+    </ng-template>
+</nz-table>
+  </nz-card>

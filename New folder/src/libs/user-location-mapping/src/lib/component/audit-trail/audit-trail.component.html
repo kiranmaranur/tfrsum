@@ -1,0 +1,37 @@
+<!-- <nz-page-header nzBackIcon >
+    <nz-page-header-title>
+        <span nz-icon nzType="" nzTheme="fill"></span>Audit Trail
+    </nz-page-header-title>
+  </nz-page-header>
+<nz-card> -->
+    <nz-table #basicTable1 [nzBordered]="true" [nzData]="userRoleLocationDetails" [nzShowTotal]="rangeTemplate1"
+    [nzPageSize]="10" nzShowSizeChanger [nzPageSizeOptions]="[10, 25, 50, 100]" [nzScroll]="{ x: '',  y: '49vh' }">
+        <thead>
+            <tr>
+                <th nzAlign="center" nzWidth="60px">SR NO.</th>
+                @for (column of listOfColumns; track column) {
+                <th [nzWidth]="column.width" >{{ column.title }}</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let data of basicTable1.data; let i = index">
+                <td nzAlign="center">
+                    {{ (basicTable1.nzPageIndex - 1) * basicTable1.nzPageSize + i + 1 }}
+                </td>
+                <td nzEllipsis [title]="data.roleName">
+                    {{ data.roleName }}
+                </td>
+                <td>{{ data.baseLocation }}</td>
+                <td nzEllipsis [title]="data.otherSolLocation">{{ data.otherSolLocation }}</td>
+                <td nzEllipsis [title]="data.actionTaken">{{ data.actionTaken }}</td>
+                <td>{{ data.actionBy }}</td>
+                <td>{{ data.actionOn | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>
+        </tbody>
+
+        <ng-template #rangeTemplate1 let-range="range" let-total>
+            {{ range[0] }}-{{ range[1] }} of {{ total }} items
+        </ng-template>
+    </nz-table>
+  <!-- </nz-card> -->

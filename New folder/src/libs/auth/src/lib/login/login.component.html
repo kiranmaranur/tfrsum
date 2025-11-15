@@ -1,0 +1,135 @@
+<section class="box-auth" nz-row nzAlign="middle">
+  <div class="left" nz-col nzFlex="4">
+    <nz-card class="login">
+      <div class="login-header">
+        <div nz-flex nzAlign="center" nzJustify="center" class="image-header">
+          <img width="140px" height="auto" src="assets/img/kyzer-logo.png" alt="Kyzer Software" />
+        </div>
+        <h2>User Management</h2>
+      </div>
+      @if(isOtpEnabled==='N') {
+      <form nz-form [formGroup]="userLoginForm" class="login-form" (ngSubmit)="userLogin($event, 'login')"
+        autocomplete="off">
+        <nz-form-item>
+          <nz-form-control nzErrorTip="User Id is required">
+            <nz-form-label nzFor="userId">User Id</nz-form-label>
+            <nz-input-group nzPrefixIcon="user">
+              <input type="text" nz-input formControlName="userId" placeholder="User Id" autocomplete="off" libUpperCase
+                (input)="onUserIdInput($event)" name="userIdInput" />
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-control nzErrorTip="Password is required">
+            <nz-form-label nzFor="password">Password</nz-form-label>
+            <nz-input-group nzPrefixIcon="lock" [nzSuffix]="suffixTemplateConfirm">
+              <input nz-input formControlName="password" placeholder="Password" autocomplete="off" name="passwordInput"
+                aria-autocomplete="none" [type]="isPasswordVisible ? 'text' : 'password'" />
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+        <button nz-button nzBlock nzType="primary" type="submit" [nzLoading]="submitting" class="mb-3"
+          [disabled]="isSaml">
+          <span>LOGIN</span>
+        </button>
+
+        @if(isSaml){
+        <button nz-button nzBlock nzType="primary" type="button" [nzLoading]="submitting" class="mb-3"
+          (click)="onLoginWithSAML()">
+          <span>LOGIN WITH MICROSOFT</span>
+        </button>
+        }
+
+        <ng-template #suffixTemplateConfirm>
+          <span nz-icon [nzType]="isPasswordVisible ? 'eye-invisible' : 'eye'"
+            (click)="isPasswordVisible = !isPasswordVisible">
+          </span>
+        </ng-template>
+      </form>
+
+      } @else{
+      <form nz-form [formGroup]="otpFrm" class="login-form" (ngSubmit)="userLogin($event, 'login')" autocomplete="off">
+        @if(isUnifiedOtpEnabled=== 'Y') {
+        <nz-form-item>
+          <nz-form-control nzErrorTip="OTP Verification is required">
+            <nz-form-label nzFor="otpVerification">OTP Verification</nz-form-label>
+            <input type="text" nz-input formControlName="otpVerification" placeholder="OTP Verification"
+              autocomplete="off" libUpperCase (input)="onUserIdInput($event)" name="otpVerification"
+              [maxlength]="otpSize ?? null" />
+          </nz-form-control>
+        </nz-form-item>
+        }@else if(isUnifiedOtpEnabled ==='N' && IsTwoFactorEnabled === 1 && (IsEmail === 0 || IsSms === 0)) {
+        <nz-form-item>
+          <nz-form-control nzErrorTip="OTP Verification is required">
+            <nz-form-label nzFor="otpVerification">OTP Verification</nz-form-label>
+            <input type="text" nz-input formControlName="otpVerification" placeholder="OTP Verification"
+              autocomplete="off" libUpperCase (input)="onUserIdInput($event)" name="otpVerification"
+              [maxlength]="otpSize ?? null" />
+          </nz-form-control>
+        </nz-form-item>
+        } @else if(isUnifiedOtpEnabled === 'N' && IsTwoFactorEnabled === 1 && (IsEmail === 1 || IsEmail === 2) && (IsSms
+        === 1 || IsSms === 2)) {
+        <nz-form-item>
+          <nz-form-control nzErrorTip="OTP Verification is required">
+            <nz-form-label nzFor="otpVerification">OTP Verification</nz-form-label>
+            <input type="text" nz-input formControlName="emailOtp"
+              [placeholder]="'Enter ' + otpSize + ' digit Email OTP'" autocomplete="off" libUpperCase
+              (input)="onUserIdInput($event)" name="emailOtp" [maxlength]="otpSize ?? null" />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-control>
+            <input nz-input formControlName="smsOtp" [placeholder]="'Enter ' + otpSize + ' digit SMS OTP'"
+              autocomplete="off" libUpperCase name="smsOtp" aria-autocomplete="none" [maxlength]="otpSize ?? null" />
+          </nz-form-control>
+        </nz-form-item>
+        }
+
+        <div nz-row nzJustify="end">
+          <div nz-col nzFlex="1 1 50%">
+            @if(showTimer){
+            <span>OTP expires in {{ timeLeft }}</span>
+            }
+          </div>
+          <div nz-col nzFlex="1 1 50%" nz-flex nzJustify="flex-end">
+            @if(resendLink){
+            <a href="javascript:void(0)" (click)="resendLoginOtp()">Resend OTP</a>
+            }
+          </div>
+        </div>
+
+        @if(IsTwoFactorEnabled === 1 && (IsEmail === 1 || IsEmail === 2) && (IsSms === 0 )) {
+        <button nz-button nzBlock nzType="primary" (click)="userLogin($event, 'email')" class="mb-3">
+          <span>Verify Email OTP</span>
+        </button>
+        }@else if(IsTwoFactorEnabled === 1 && (IsSms === 1 || IsSms === 2) && (IsEmail === 0)) {
+        <button nz-button nzBlock nzType="primary" (click)="userLogin($event, 'sms')" class="mb-3">
+          <span>Verify SMS OTP</span>
+        </button>
+        }@else {
+        <button nz-button nzBlock nzType="primary" type="submit" [nzLoading]="submitting" class="mb-3"
+          [disabled]="isSaml">
+          <span>Verify</span>
+        </button>
+        }
+        <p class="text-right">
+          <a href="javascript:void(0)" (click)="changeCurrentTab()">Back to Login</a>
+        </p>
+      </form>
+      }
+      <div class="support">
+        <strong>Need Help? We're Here for You!</strong>
+        <div><a href="tel:+91 9834102852"><span style="transform: scaleX(-1);" nz-icon nzType="phone"
+              nzTheme="outline"></span> +91 9834102852 </a></div>
+        <a href="mailto:techsupport@kyzersoft.com"><span nz-icon nzType="mail" nzTheme="outline"></span>
+          {{'techsupport@kyzersoft.com'}}</a>
+      </div>
+    </nz-card>
+  </div>
+  <div nz-col nzFlex="7"></div>
+
+</section>
+<footer>
+  <span class="ver">Version: {{ appVersion }}</span> <br />
+  &copy; Copyright {{ current_year }}, Kyzer Software (I) Pvt. Ltd.
+</footer>

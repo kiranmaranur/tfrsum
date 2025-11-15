@@ -1,0 +1,24 @@
+
+<form nz-form [formGroup]="commentFrm" nzLayout="vertical">
+  <div nz-row>
+    <div nz-col nzSpan="24">
+      <!-- <nz-form-label>
+        <span>Add Remarks</span>
+      </nz-form-label> -->
+      <!-- <nz-comment>
+        <nz-comment-content> -->
+          <nz-form-item>
+            <nz-form-label nzRequired>Comment</nz-form-label>
+            <nz-form-control>
+            <textarea nz-input placeholder="Enter your comment (minimum 5 characters)" [nzAutosize]="{ minRows: 4, maxRows: 4 }" formControlName="custRemark"></textarea>
+          </nz-form-control>
+          </nz-form-item>
+        <!-- </nz-comment-content>
+        </nz-comment> -->
+        <!-- <button *nzSpaceItem nz-button nzType="primary">
+          <span>Submit</span>
+        </button> -->
+    </div>
+  </div>
+</form>
+
